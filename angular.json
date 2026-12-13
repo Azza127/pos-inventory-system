@@ -57,6 +57,11 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+              "allowedHosts": [
+                "pointy-snowfield-reactive.ngrok-free.dev"
+              ]
+          },
           "configurations": {
             "production": {
               "buildTarget": "final-project:build:production"
