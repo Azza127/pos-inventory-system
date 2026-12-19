@@ -1,5 +1,4 @@
-
-import { Component, ElementRef, inject, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, OnDestroy, ViewChild, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
@@ -15,6 +14,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
 
   @ViewChild('photoInput') photoInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('avatarMenu') avatarMenu!: ElementRef<HTMLElement>;
+  @ViewChild('avatarTrigger') avatarTrigger!: ElementRef<HTMLElement>;
 
   firstName = '';
   lastName = '';
@@ -133,6 +134,23 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.removeAvatarRequested
     );
   }
+
+  @HostListener('document:click', ['$event'])
+onDocumentClick(event: MouseEvent): void {
+  if (!this.avatarMenuOpen) return;
+
+  const target = event.target as Node;
+
+  const clickedInsideMenu =
+    this.avatarMenu?.nativeElement.contains(target);
+
+  const clickedTrigger =
+    this.avatarTrigger?.nativeElement.contains(target);
+
+  if (!clickedInsideMenu && !clickedTrigger) {
+    this.avatarMenuOpen = false;
+  }
+}
 
   saveProfile(): void {
     const user = this.user;

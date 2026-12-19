@@ -37,17 +37,18 @@
         </ng-template>
   
         <button
-          type="button"
-          class="avatar-edit-trigger"
-          (click)="toggleAvatarMenu()"
-          [attr.aria-expanded]="avatarMenuOpen"
-          aria-label="Edit profile picture"
-          title="Edit profile picture"
-        >
-          <i class="bi bi-camera-fill"></i>
-        </button>
+        #avatarTrigger
+        type="button"
+        class="avatar-edit-trigger"
+        (click)="toggleAvatarMenu()"
+        [attr.aria-expanded]="avatarMenuOpen"
+        aria-label="Edit profile picture"
+        title="Edit profile picture"
+      >
+        <i class="bi bi-camera-fill"></i>
+      </button>
   
-        <div class="avatar-actions" *ngIf="avatarMenuOpen">
+      <div #avatarMenu class="avatar-actions" *ngIf="avatarMenuOpen">
   
           <button type="button" (click)="openFilePicker()">
             <i class="bi bi-upload"></i>
