@@ -295,6 +295,18 @@
   color: #6F8094;
 }
 
+/* Keep Autofilled Inputs Consistent with the Login Design */
+.input-wrapper input:-webkit-autofill,
+.input-wrapper input:-webkit-autofill:hover,
+.input-wrapper input:-webkit-autofill:focus,
+.input-wrapper input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset;
+  box-shadow: 0 0 0 1000px #FFFFFF inset;
+  -webkit-text-fill-color: #14263D;
+  caret-color: #14263D;
+  transition: background-color 9999s ease-out 0s;
+}
+
 /* Password Toggle */
 .password-toggle {
   border: none;

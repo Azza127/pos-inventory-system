@@ -5962,6 +5962,50 @@
       "createdAt": "2026-10-19T09:53:48.541Z",
       "paymentAccountId": "5",
       "id": "w5ArUJ1D-Qg"
+    },
+    {
+      "ticketNumber": "#7618-J",
+      "items": [
+        {
+          "productId": "KQKfHlIDRQs",
+          "productName": "pants",
+          "categoryId": "6",
+          "price": 650,
+          "costPrice": 350,
+          "quantity": 1,
+          "total": 650
+        }
+      ],
+      "subtotal": 650,
+      "tax": 91,
+      "total": 741,
+      "paymentStatus": "Paid",
+      "status": "Completed",
+      "createdAt": "2026-12-12T12:55:58.930Z",
+      "paymentAccountId": "1",
+      "id": "oXdJ99300EE"
+    },
+    {
+      "ticketNumber": "#3856-P",
+      "items": [
+        {
+          "productId": "JjCrzdNy2BE",
+          "productName": "Pasta",
+          "categoryId": "5",
+          "price": 30,
+          "costPrice": 20,
+          "quantity": 1,
+          "total": 30
+        }
+      ],
+      "subtotal": 30,
+      "tax": 4.2,
+      "total": 34.2,
+      "paymentStatus": "Paid",
+      "status": "Completed",
+      "createdAt": "2026-12-12T20:25:13.155Z",
+      "paymentAccountId": "4",
+      "id": "F8WREjTt-vg"
     }
   ],
   "returns": [
@@ -6226,6 +6270,13 @@
       "balance": 264.5,
       "status": "Active",
       "id": "0x5qBJpmtcw"
+    },
+    {
+      "name": "sara",
+      "phone": "01009370896",
+      "balance": 0,
+      "status": "Active",
+      "id": "8e5NQfmd36c"
     }
   ],
   "suppliers": [
@@ -8395,6 +8446,32 @@
       "referenceId": "#9307-L",
       "shiftId": "Vx73QmdIGfg",
       "id": "ms9lfUuX3-4"
+    },
+    {
+      "createdAt": "2026-12-12T12:55:58.930Z",
+      "type": "CashIn",
+      "reason": "Sale",
+      "amount": 741,
+      "toAccountType": "drawer",
+      "toAccountId": "cash-drawer",
+      "toAccountName": "Cash Drawer",
+      "referenceType": "Order",
+      "referenceId": "#7618-J",
+      "shiftId": "Vx73QmdIGfg",
+      "id": "QSMolklI-uQ"
+    },
+    {
+      "createdAt": "2026-12-12T20:25:13.155Z",
+      "type": "CashIn",
+      "reason": "Sale",
+      "amount": 34.2,
+      "toAccountType": "paymentAccount",
+      "toAccountId": "4",
+      "toAccountName": "Vodafone Cash",
+      "referenceType": "Order",
+      "referenceId": "#3856-P",
+      "shiftId": "Vx73QmdIGfg",
+      "id": "8GFHBIXWu68"
     }
   ],
   "shiftHandovers": [
@@ -9156,7 +9233,8 @@
       "employeeName": "Store Employee",
       "workDate": "2026-10-19",
       "checkInAt": "2026-10-19T08:19:23.159Z",
-      "id": "t5vtWlh1Kn4"
+      "id": "t5vtWlh1Kn4",
+      "checkOutAt": "2026-10-19T21:42:43.048Z"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
