@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-
-import { PopupService } from '../../../core/services/popup.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StoreSettingsService } from '../../../core/services/store-settings.service';
 import { StoreSettings } from '../../../core/models/store-settings.model';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -13,18 +13,16 @@ import { StoreSettings } from '../../../core/models/store-settings.model';
   templateUrl: './header.html',
   styleUrl: './header.css'
 })
+
 export class HeaderComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly settingService = inject(StoreSettingsService);
+  private readonly destroyRef = inject(DestroyRef);
 
   settings: StoreSettings | null = null;
-
   userName = 'Store Owner';
-  userRole = 'Owner';
-
-  constructor(
-    private router: Router,
-    private readonly popupService: PopupService,
-    private readonly settingService: StoreSettingsService
-  ) {}
+  userAvatar: string | null = null;
 
   ngOnInit(): void {
     this.loadCurrentUser();
@@ -34,62 +32,26 @@ export class HeaderComponent implements OnInit {
   private loadStoreSettings(): void {
     this.settingService.getOrLoadSettings().subscribe({
       next: (settings) => {
-        if (!settings) {
-          return;
+        if (settings) {
+          this.settings = settings;
         }
-
-        this.settings = settings;
       },
       error: (error) => {
-        console.error(
-          'Failed to load store settings:',
-          error
-        );
+        console.error('Failed to load store settings:', error);
       }
     });
   }
 
   private loadCurrentUser(): void {
-    const user = localStorage.getItem('currentUser');
-
-    if (!user) {
-      return;
-    }
-
-    try {
-      const currentUser = JSON.parse(user);
-
-      this.userName =
-        currentUser.name || 'Store Owner';
-
-      this.userRole =
-        currentUser.role || 'Owner';
-
-    } catch (error) {
-      console.error(
-        'Failed to parse current user:',
-        error
-      );
-    }
+    this.authService.currentUser$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(user => {
+        this.userName = user?.name || 'Store Owner';
+        this.userAvatar = user?.avatar || null;
+      });
   }
 
-  logout(): void {
-    this.popupService
-      .showConfirm(
-        'Are you sure you want to logout?',
-        'logout'
-      )
-      .subscribe({
-        next: (confirmed) => {
-          if (!confirmed) {
-            return;
-          }
-
-          localStorage.removeItem('currentUser');
-          localStorage.removeItem('isLoggedIn');
-
-          window.location.href = '/login';
-        }
-      });
+  openProfile(): void {
+    this.router.navigate(['/profile']);
   }
 }

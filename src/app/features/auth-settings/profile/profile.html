@@ -1,0 +1,271 @@
+
+<div class="profile-page">
+
+    <div class="page-heading">
+      <div>
+        <span class="page-eyebrow">ACCOUNT SETTINGS</span>
+        <h1>My Profile</h1>
+        <p>Manage your personal information and account settings.</p>
+      </div>
+    </div>
+  
+    <!-- Profile Overview -->
+    <section class="profile-card profile-overview">
+  
+      <div class="profile-identity">
+        <div class="profile-name-row">
+          <h2>{{ displayName }}</h2>
+          <span class="role-badge">{{ user?.role }}</span>
+        </div>
+  
+        <p>{{ user?.email }}</p>
+      </div>
+  
+      <div class="avatar-wrapper">
+  
+        <img
+          *ngIf="avatarSrc; else defaultAvatar"
+          [src]="avatarSrc"
+          alt="Profile picture"
+          class="profile-image"
+        />
+  
+        <ng-template #defaultAvatar>
+          <div class="profile-initials">
+            {{ initials }}
+          </div>
+        </ng-template>
+  
+        <button
+          type="button"
+          class="avatar-edit-trigger"
+          (click)="toggleAvatarMenu()"
+          [attr.aria-expanded]="avatarMenuOpen"
+          aria-label="Edit profile picture"
+          title="Edit profile picture"
+        >
+          <i class="bi bi-camera-fill"></i>
+        </button>
+  
+        <div class="avatar-actions" *ngIf="avatarMenuOpen">
+  
+          <button type="button" (click)="openFilePicker()">
+            <i class="bi bi-upload"></i>
+            Upload new photo
+          </button>
+  
+          <button
+            type="button"
+            class="remove-photo"
+            *ngIf="avatarSrc"
+            (click)="removePhoto()"
+          >
+            <i class="bi bi-trash"></i>
+            Remove photo
+          </button>
+  
+        </div>
+  
+        <input
+          #photoInput
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          hidden
+          (change)="onPhotoSelected($event)"
+        />
+  
+        <small class="avatar-error" *ngIf="avatarError">
+          {{ avatarError }}
+        </small>
+  
+      </div>
+  
+    </section>
+  
+    <!-- Personal Information -->
+    <section class="profile-card">
+  
+      <div class="section-heading">
+        <div>
+          <h3>Personal Information</h3>
+          <p>Update your personal account information.</p>
+        </div>
+  
+        <i class="bi bi-person-lines-fill"></i>
+      </div>
+  
+      <div class="profile-fields">
+  
+        <div class="field-group">
+          <label for="firstName">First Name</label>
+          <input
+            id="firstName"
+            name="firstName"
+            type="text"
+            [(ngModel)]="firstName"
+            placeholder="Enter your first name"
+            autocomplete="given-name"
+          />
+        </div>
+  
+        <div class="field-group">
+          <label for="lastName">Last Name</label>
+          <input
+            id="lastName"
+            name="lastName"
+            type="text"
+            [(ngModel)]="lastName"
+            placeholder="Enter your last name"
+            autocomplete="family-name"
+          />
+        </div>
+  
+        <div class="field-group">
+          <label for="email">Email Address</label>
+          <input
+            id="email"
+            type="email"
+            [value]="user?.email || ''"
+            readonly
+            class="readonly-field"
+          />
+          <small>
+            <i class="bi bi-lock"></i>
+            Email address can only be managed by the Owner.
+          </small>
+        </div>
+  
+        <div class="field-group">
+          <label for="accountRole">Account Role</label>
+          <input
+            id="accountRole"
+            type="text"
+            [value]="user?.role || ''"
+            readonly
+            class="readonly-field"
+          />
+          <small>
+            <i class="bi bi-shield-check"></i>
+            Your account role is managed by the Owner.
+          </small>
+        </div>
+  
+      </div>
+  
+      <div class="section-actions">
+  
+        <p class="api-note" *ngIf="profileMessage">
+          <i class="bi bi-info-circle"></i>
+          {{ profileMessage }}
+        </p>
+  
+        <p class="api-note" *ngIf="!profileMessage">
+          <i class="bi bi-info-circle"></i>
+          Profile changes are currently saved locally until the API is connected.
+        </p>
+  
+        <button
+          type="button"
+          class="save-btn"
+          [disabled]="!hasProfileChanges || isSavingProfile"
+          (click)="saveProfile()"
+        >
+          <i class="bi bi-check2"></i>
+          {{ isSavingProfile ? 'Saving...' : 'Save Changes' }}
+        </button>
+  
+      </div>
+  
+    </section>
+  
+    <!-- Change Password -->
+    <section class="profile-card password-section">
+  
+      <div class="section-heading">
+        <div>
+          <h3>Change Password</h3>
+          <p>Update your password to keep your account secure.</p>
+        </div>
+  
+        <i class="bi bi-shield-lock"></i>
+      </div>
+  
+      <div class="password-fields">
+  
+        <div class="field-group">
+          <label for="currentPassword">Current Password</label>
+          <input
+            id="currentPassword"
+            name="currentPassword"
+            type="password"
+            [(ngModel)]="currentPassword"
+            placeholder="Enter your current password"
+            autocomplete="current-password"
+          />
+        </div>
+  
+        <div class="field-group">
+          <label for="newPassword">New Password</label>
+          <input
+            id="newPassword"
+            name="newPassword"
+            type="password"
+            [(ngModel)]="newPassword"
+            placeholder="Enter your new password"
+            autocomplete="new-password"
+          />
+  
+          <small class="validation-error" *ngIf="passwordTooShort">
+            Password must be at least 8 characters.
+          </small>
+        </div>
+  
+        <div class="field-group">
+          <label for="confirmPassword">Confirm New Password</label>
+          <input
+            id="confirmPassword"
+            name="confirmPassword"
+            type="password"
+            [(ngModel)]="confirmPassword"
+            placeholder="Confirm your new password"
+            autocomplete="new-password"
+            [class.invalid-field]="passwordMismatch"
+          />
+  
+          <small class="validation-error" *ngIf="passwordMismatch">
+            Passwords do not match.
+          </small>
+  
+          <small
+            class="validation-error"
+            *ngIf="hasPasswordInput && !passwordFormValid && !passwordMismatch && !passwordTooShort"
+          >
+            Complete all fields and make sure the new password differs from the current one.
+          </small>
+        </div>
+  
+      </div>
+  
+      <div class="section-actions">
+  
+        <p class="api-note">
+          <i class="bi bi-info-circle"></i>
+          Password form is ready. Actual password changes require the backend API.
+        </p>
+  
+        <button
+          type="button"
+          class="save-btn"
+          disabled
+          title="Waiting for the password update API"
+        >
+          <i class="bi bi-shield-lock"></i>
+          Update Password
+        </button>
+  
+      </div>
+  
+    </section>
+  
+  </div>
+  

@@ -1,39 +1,47 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router} from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { PopupService } from '../services/popup.service';
-import { User } from '../models/user.model';
+import { AuthService } from '../services/auth.service';
 
 export const roleGuard: CanActivateFn = (route) => {
   const router = inject(Router);
   const popupService = inject(PopupService);
-  const currentUserData = localStorage.getItem('currentUser');
+  const authService = inject(AuthService);
 
-  if (!currentUserData) {
+  // Get the authenticated user from AuthService
+  const currentUser = authService.currentUser;
+
+  if (!currentUser) {
     return router.createUrlTree(['/login']);
   }
 
-  let currentUser: User;
-  try {
-    currentUser = JSON.parse(currentUserData) as User;
-  } catch {
-    localStorage.removeItem('currentUser');
-    localStorage.removeItem('isLoggedIn');
-    return router.createUrlTree(['/login']);
-  }
+  // Normalize current user role
+  const currentRole = String(currentUser.role ?? '')
+    .trim()
+    .toLowerCase();
 
-  const currentRole = String(currentUser.role).trim() .toLowerCase();
+  // Get allowed roles from route configuration
   const allowedRoles = route.data?.['roles'] as string[] | undefined;
-  if (
-    !allowedRoles || allowedRoles.length === 0
-  ) {
+
+  // Allow access if no roles are specified
+  if (!allowedRoles || allowedRoles.length === 0) {
     return true;
   }
 
-  const hasPermission = allowedRoles.some( role => role.trim().toLowerCase() === currentRole );
+  // Check whether the current role is allowed
+  const hasPermission = allowedRoles.some(
+    role => role.trim().toLowerCase() === currentRole
+  );
+
   if (hasPermission) {
     return true;
   }
 
-  popupService.showAlert( 'You do not have permission to access this page.', 'error', 'Access Denied' );
+  popupService.showAlert(
+    'You do not have permission to access this page.',
+    'error',
+    'Access Denied'
+  );
+
   return router.createUrlTree(['/dashboard']);
 };

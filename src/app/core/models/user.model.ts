@@ -5,4 +5,10 @@ export interface User {
   name: string;
   role: 'Owner' | 'Manager' | 'Employee';
   status: 'Active' | 'Inactive';
+
+  // Profile information
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  avatar?: string | null;
 }
