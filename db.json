@@ -9,20 +9,12 @@
       "status": "Active"
     },
     {
-      "id": "3",
-      "username": "employee",
-      "password": "123456",
-      "name": "Store Employee",
-      "role": "Employee",
-      "status": "Active"
-    },
-    {
       "id": "MXuHU1OJu0k",
       "username": "samir123",
       "password": "123456",
-      "name": "samir",
+      "name": "ahmed hany",
       "role": "Employee",
-      "status": "Inactive"
+      "status": "Active"
     },
     {
       "username": "azzaEzzat",
