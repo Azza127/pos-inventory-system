@@ -15,11 +15,12 @@ import { SettingsComponent } from './features/auth-settings/store-settings/setti
 import { TeamMembers } from './features/auth-settings/team-members/team-members';
 import { Orders } from './features/orders/orders';
 import { Returns } from './features/returns/returns';
-import { authGuard } from './core/guards/auth-guard';
-import { roleGuard } from './core/guards/role.guard';
+import { ActivityLogs } from './features/activity-logs/activity-logs';
 import { Treasury } from './features/treasury/treasury';
 import { CashMovements } from './features/cash-movements/cash-movements';
 import { Attendance } from './features/attendance/attendance';
+import { authGuard } from './core/guards/auth-guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -38,7 +39,8 @@ export const routes: Routes = [
   { path: 'sales', component: PosComponent, canActivate: [authGuard, roleGuard], data: { roles: ['Employee', 'Manager', 'Owner'] } },
   { path: 'purchase-invoices', component: PurchaseInvoices, canActivate: [authGuard, roleGuard], data: { roles: ['Manager', 'Owner'] }},
   { path: 'reports', component: Reports, canActivate: [authGuard, roleGuard], data: { roles: ['Manager', 'Owner'] } },
-  { path: 'team-members', component: TeamMembers, canActivate: [authGuard, roleGuard], data: { roles: ['Manager', 'Owner'] } },
+  { path: 'team-members', component: TeamMembers, canActivate: [authGuard, roleGuard], data: { roles: ['Owner'] } },
+  { path: 'activity-logs', component: ActivityLogs, canActivate: [authGuard, roleGuard], data: { roles: ['Owner'] } },
   { path: 'store-settings', component: SettingsComponent, canActivate: [authGuard, roleGuard], data: { roles: ['Owner'] } },
   { path: 'accounts', component: Accounts, canActivate: [authGuard, roleGuard], data: { roles: ['Employee', 'Manager', 'Owner'] }},
   { path: 'treasury', component: Treasury, canActivate: [authGuard, roleGuard], data: { roles: ['Manager', 'Owner'] }},

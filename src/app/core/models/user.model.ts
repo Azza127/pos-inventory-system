@@ -11,4 +11,5 @@ export interface User {
   last_name?: string;
   email?: string;
   avatar?: string | null;
+  phone_number?: string | null;
 }

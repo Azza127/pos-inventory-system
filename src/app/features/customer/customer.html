@@ -1,235 +1,871 @@
+
 <div class="customers-page">
-  <!-- Add Customer Modal -->
-@if (showCustomerModal) {
-  <div class="modal-overlay">
-    <div class="customer-modal">
-      <!-- Modal Header -->
-      <div class="modal-header">
-        <div>
-          <span class="modal-eyebrow">CUSTOMER MANAGEMENT</span>
-          <h2>
-              {{ editingCustomerId ? 'Edit Customer' : 'Add New Customer' }}
-            </h2>
-            <p>
-              {{ editingCustomerId ? 'Update customer information.' : 'Add a customer to manage their account and balances.' }}
-            </p>
-        </div>
 
-        <button type="button" class="modal-close-btn" (click)="closeCustomerModal()" aria-label="Close" >
-          <i class="bi bi-x-lg"></i>
-        </button>
-      </div>
+  <!-- ========================================== -->
+  <!-- ADD / EDIT CUSTOMER MODAL -->
+  <!-- ========================================== -->
 
-      <!-- Modal Body -->
-      <div class="modal-body">
-        <!-- Customer Name -->
-        <div class="form-group">
-          <label for="customerName">
-            Customer Name
-            <span>*</span>
-          </label>
-          <input id="customerName" type="text" [(ngModel)]="customerForm.name" placeholder="Enter customer name" />
-        </div>
+  @if (showCustomerModal) {
 
-        <!-- Phone -->
-        <div class="form-group">
-          <label for="customerPhone">
-            Phone Number
-            <span>*</span>
-          </label>
-          <input id="customerPhone" type="tel" [(ngModel)]="customerForm.phone" placeholder="Enter phone number" />
-        </div>
+    <div class="modal-overlay">
 
-        <!-- Address -->
-        <div class="form-group">
-          <label for="customerAddress">
-            Address
-          </label>
-          <input id="customerAddress" type="text" [(ngModel)]="customerForm.address" placeholder="Enter customer address"/>
-        </div>
+      <div class="customer-modal">
 
-        <!-- Notes -->
-        <div class="form-group">
-          <label for="customerNotes">
-            Notes
-          </label>
-          <textarea id="customerNotes" rows="3" [(ngModel)]="customerForm.notes" placeholder="Add any notes about this customer..." ></textarea>
-        </div>
-
-        <!-- Account Info -->
-        <div class="account-info">
-          <div class="account-info-icon">
-            <i class="bi bi-wallet2"></i>
-          </div>
+        <!-- MODAL HEADER -->
+        <div class="modal-header">
 
           <div>
-            <strong>Opening Balance</strong>
-            <span>
-              New customers start with a balance of 0 EGP.
+            <span class="modal-eyebrow">
+              CUSTOMER MANAGEMENT
             </span>
+
+            <h2>
+              {{ editingCustomerId ? 'Edit Customer' : 'Add New Customer' }}
+            </h2>
+
+            <p>
+              {{ editingCustomerId
+                ? 'Update customer information and address.'
+                : 'Enter customer contact and address information.' }}
+            </p>
           </div>
+
+          <button
+            type="button"
+            class="modal-close-btn"
+            (click)="closeCustomerModal()"
+            aria-label="Close"
+            [disabled]="isSaving"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+
         </div>
-      </div>
 
-      <!-- Modal Footer -->
-      <div class="modal-footer">
-        <button type="button" class="cancel-btn" (click)="closeCustomerModal()" >
-          Cancel
-        </button>
+        <!-- MODAL BODY -->
+        <div class="modal-body">
 
-        <button type="button" class="save-customer-btn" (click)="saveCustomer()" >
-        <i class="bi bi-check-lg"></i>
-        {{ editingCustomerId ? 'Save Changes' : 'Add Customer' }}
-      </button>
-      </div>
-    </div>
-  </div>
-}
+          <div class="customer-form-grid">
 
-  <!-- Page Header -->
-  <div class="page-header">
-    <div class="page-title">
-      <span class="page-eyebrow">CUSTOMER MANAGEMENT</span>
-      <h1>Customers</h1>
-      <p> Manage your customers and track their outstanding balances. </p>
-    </div>
+            <!-- FIRST NAME -->
+            <div class="form-group">
 
-    <button type="button" class="add-customer-btn" (click)="openAddCustomerModal()" >
-      <i class="bi bi-plus-lg"></i>
-      <span>Add Customer</span>
-    </button>
-  </div>
+              <label for="firstName">
+                First Name <span>*</span>
+              </label>
 
-  <!--Customers Card -->
-  <div class="customers-card">
-      <div class="customers-toolbar">
-          <div class="search-controls">
-            <!-- Search -->
-            <div class="search-box">
-              <i class="bi bi-search"></i>
-              <input type="text" [(ngModel)]="searchTerm" (input)="applyFilters()" [placeholder]=" 
-              searchMode === 'name' ? 'Search by customer name...' : 'Search by phone number...' "/>
-              @if (searchTerm) {
-                <button type="button" class="clear-search-btn" (click)="searchTerm = ''; applyFilters()" aria-label="Clear search" >
-                  <i class="bi bi-x-lg"></i>
-                </button>
-              }
+              <input
+                id="firstName"
+                type="text"
+                [(ngModel)]="customerForm.first_name"
+                placeholder="Enter first name"
+                maxlength="255"
+                autocomplete="given-name"
+              />
+
             </div>
 
-            <!-- Search Mode -->
-            <div class="search-mode">
-              <button type="button" class="search-mode-btn" [class.active]="searchMode === 'name'" (click)="searchMode = 'name'; applyFilters()" >
-                Name
-              </button>
-        
-              <button type="button" class="search-mode-btn" [class.active]="searchMode === 'phone'" (click)="searchMode = 'phone'; applyFilters()" >
-                Phone
-              </button>
+            <!-- LAST NAME -->
+            <div class="form-group">
+
+              <label for="lastName">
+                Last Name <span>*</span>
+              </label>
+
+              <input
+                id="lastName"
+                type="text"
+                [(ngModel)]="customerForm.last_name"
+                placeholder="Enter last name"
+                maxlength="255"
+                autocomplete="family-name"
+              />
+
             </div>
+
+            <!-- PHONE -->
+            <div class="form-group">
+
+              <label for="customerPhone">
+                Phone Number <span>*</span>
+              </label>
+
+              <input
+                id="customerPhone"
+                type="tel"
+                [(ngModel)]="customerForm.phone_number"
+                placeholder="Enter phone number"
+                maxlength="15"
+                autocomplete="tel"
+              />
+
+            </div>
+
+            <!-- GOVERNORATE -->
+            <div class="form-group">
+
+              <label for="governorate">
+                Governorate <span>*</span>
+              </label>
+
+              <input
+                id="governorate"
+                type="text"
+                [(ngModel)]="customerForm.governorate"
+                placeholder="Enter governorate"
+                maxlength="255"
+              />
+
+            </div>
+
+            <!-- CITY -->
+            <div class="form-group">
+
+              <label for="customerCity">
+                City <span>*</span>
+              </label>
+
+              <input
+                id="customerCity"
+                type="text"
+                [(ngModel)]="customerForm.city"
+                placeholder="Enter city"
+                maxlength="255"
+              />
+
+            </div>
+
+            <!-- AREA -->
+            <div class="form-group">
+
+              <label for="customerArea">
+                Area <span>*</span>
+              </label>
+
+              <input
+                id="customerArea"
+                type="text"
+                [(ngModel)]="customerForm.area"
+                placeholder="Enter area"
+                maxlength="255"
+              />
+
+            </div>
+
+            <!-- STREET -->
+            <div class="form-group full-width">
+
+              <label for="customerStreet">
+                Street <span>*</span>
+              </label>
+
+              <input
+                id="customerStreet"
+                type="text"
+                [(ngModel)]="customerForm.street"
+                placeholder="Enter street name"
+                maxlength="255"
+              />
+
+            </div>
+
+            <!-- BUILDING -->
+            <div class="form-group">
+
+              <label for="buildingNumber">
+                Building Number
+              </label>
+
+              <input
+                id="buildingNumber"
+                type="text"
+                [(ngModel)]="customerForm.building_number"
+                placeholder="Optional"
+                maxlength="255"
+              />
+
+            </div>
+
+            <!-- FLOOR -->
+            <div class="form-group">
+
+              <label for="floorNumber">
+                Floor Number
+              </label>
+
+              <input
+                id="floorNumber"
+                type="text"
+                [(ngModel)]="customerForm.floor_number"
+                placeholder="Optional"
+                maxlength="255"
+              />
+
+            </div>
+
+            <!-- APARTMENT -->
+            <div class="form-group">
+
+              <label for="apartmentNumber">
+                Apartment Number
+              </label>
+
+              <input
+                id="apartmentNumber"
+                type="text"
+                [(ngModel)]="customerForm.apartment_number"
+                placeholder="Optional"
+                maxlength="255"
+              />
+
+            </div>
+
+            <!-- LANDMARK -->
+            <div class="form-group">
+
+              <label for="landmark">
+                Landmark
+              </label>
+
+              <input
+                id="landmark"
+                type="text"
+                [(ngModel)]="customerForm.landmark"
+                placeholder="Nearby landmark"
+                maxlength="255"
+              />
+
+            </div>
+
           </div>
-    </div>
 
-    <!-- Loading State -->
-    @if (errorMessage) {
-      <div class="state-container error-state">
-        <i class="bi bi-exclamation-circle"></i>
-        <p>{{ errorMessage }}</p>
-        <button type="button" (click)="loadCustomers()" >
-          Try Again
-        </button>
-      </div>
-    }
-    @else {
-      @if (filteredCustomers.length === 0) {
-        <div class="state-container empty-state">
-          <i class="bi bi-people"></i>
-          @if (searchTerm) {
-            <h3>No customers found</h3>
-            <p> Try searching with a different name or phone number. </p>
-          } @else {
-            <h3>No customers yet</h3>
-            <p> Add your first customer to get started. </p>
+          <!-- FORM ERROR -->
+          @if (modalErrorMessage) {
+
+            <div class="modal-error-message">
+              <i class="bi bi-exclamation-circle"></i>
+              <span>{{ modalErrorMessage }}</span>
+            </div>
+
           }
+
         </div>
+
+        <!-- MODAL FOOTER -->
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="closeCustomerModal()"
+            [disabled]="isSaving"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="save-customer-btn"
+            (click)="saveCustomer()"
+            [disabled]="isSaving"
+          >
+            <i
+              class="bi"
+              [class.bi-check-lg]="!isSaving"
+              [class.bi-arrow-repeat]="isSaving"
+            ></i>
+
+            {{
+              isSaving
+                ? 'Saving...'
+                : (editingCustomerId ? 'Save Changes' : 'Add Customer')
+            }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- ========================================== -->
+  <!-- PAGE HEADER -->
+  <!-- ========================================== -->
+
+  <div class="page-header">
+
+    <div class="page-title">
+
+      <span class="page-eyebrow">
+        CUSTOMER MANAGEMENT
+      </span>
+
+      <h1>
+        {{ showTrash ? 'Customer Trash' : 'Customers' }}
+      </h1>
+
+      <p>
+        {{
+          showTrash
+            ? 'Manage deleted customers and restore them when needed.'
+            : 'Manage your customers, contact details and addresses.'
+        }}
+      </p>
+
+    </div>
+
+    <!-- HEADER ACTIONS -->
+    <div class="customer-header-actions">
+
+      @if (showTrash) {
+
+        <button
+          type="button"
+          class="back-customers-btn"
+          (click)="backToCustomers()"
+        >
+          <i class="bi bi-arrow-left"></i>
+          Back to Customers
+        </button>
+
       } @else {
+
+        <!-- TRASH BUTTON -->
+        @if (canViewTrash) {
+
+          <button
+            type="button"
+            class="trash-customers-btn"
+            (click)="openTrash()"
+          >
+            <i class="bi bi-trash3"></i>
+
+            <span>Trash</span>
+
+            @if (trashedCustomers.length > 0) {
+
+              <span class="trash-count">
+                {{ trashedCustomers.length }}
+              </span>
+
+            }
+
+          </button>
+
+        }
+
+        <!-- ADD CUSTOMER BUTTON -->
+        <button
+          type="button"
+          class="add-customer-btn"
+          (click)="openAddCustomerModal()"
+        >
+          <i class="bi bi-plus-lg"></i>
+          <span>Add Customer</span>
+        </button>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================================== -->
+  <!-- CUSTOMERS CARD -->
+  <!-- ========================================== -->
+
+  <div class="customers-card">
+
+
+    <!-- ========================================== -->
+    <!-- ACTIVE CUSTOMERS TOOLBAR -->
+    <!-- Hidden inside Trash -->
+    <!-- ========================================== -->
+
+    @if (!showTrash) {
+
+      <div class="customers-toolbar">
+
+        <div class="search-controls">
+
+          <!-- SEARCH -->
+          <div class="search-box">
+
+            <i class="bi bi-search"></i>
+
+            <input
+              type="text"
+              [(ngModel)]="searchTerm"
+              (input)="applyFilters()"
+              [placeholder]="searchMode === 'name'
+                ? 'Search by customer name...'
+                : 'Search by phone number...'"
+            />
+
+            @if (searchTerm) {
+
+              <button
+                type="button"
+                class="clear-search-btn"
+                (click)="searchTerm = ''; applyFilters()"
+                aria-label="Clear search"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+
+            }
+
+          </div>
+
+          <!-- SEARCH MODE -->
+          <div class="search-mode">
+
+            <button
+              type="button"
+              class="search-mode-btn"
+              [class.active]="searchMode === 'name'"
+              (click)="searchMode = 'name'; applyFilters()"
+            >
+              Name
+            </button>
+
+            <button
+              type="button"
+              class="search-mode-btn"
+              [class.active]="searchMode === 'phone'"
+              (click)="searchMode = 'phone'; applyFilters()"
+            >
+              Phone
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+
+    <!-- ========================================== -->
+    <!-- TRASH VIEW -->
+    <!-- ========================================== -->
+
+    @if (showTrash) {
+
+
+      <!-- TRASH LOADING -->
+
+      @if (isTrashLoading) {
+
+        <div class="state-container loading-state">
+
+          <i class="bi bi-arrow-repeat"></i>
+
+          <h3>Loading deleted customers...</h3>
+
+          <p>Please wait while deleted records are loaded.</p>
+
+        </div>
+
+      }
+
+
+      <!-- TRASH ERROR -->
+
+      @else if (trashErrorMessage) {
+
+        <div class="state-container error-state">
+
+          <i class="bi bi-exclamation-circle"></i>
+
+          <h3>Unable to load Trash</h3>
+
+          <p>{{ trashErrorMessage }}</p>
+
+          <button
+            type="button"
+            (click)="loadTrashedCustomers()"
+          >
+            Try Again
+          </button>
+
+        </div>
+
+      }
+
+
+      <!-- EMPTY TRASH -->
+
+      @else if (trashedCustomers.length === 0) {
+
+        <div class="state-container empty-state">
+
+          <i class="bi bi-trash3"></i>
+
+          <h3>Trash is empty</h3>
+
+          <p>
+            Deleted customers will appear here.
+          </p>
+
+        </div>
+
+      }
+
+
+      <!-- TRASH TABLE -->
+
+      @else {
+
         <div class="table-wrapper">
+
           <table>
+
             <thead>
+
               <tr>
                 <th>Customer</th>
                 <th>Phone</th>
                 <th>Address</th>
-                <th>Notes</th>
-                <th>Balance</th>
-                <th>Status</th>
                 <th>Actions</th>
               </tr>
+
             </thead>
+
             <tbody>
-              @for (customer of filteredCustomers; track customer.id) {
+
+              @for (customer of trashedCustomers; track customer.id) {
+
                 <tr>
-                  <!-- Customer -->
+
+                  <!-- CUSTOMER -->
                   <td>
+
                     <div class="customer-info">
+
                       <div class="customer-avatar">
-                        {{ customer.name.charAt(0).toUpperCase() }}
+                        {{ getCustomerName(customer).charAt(0).toUpperCase() }}
                       </div>
 
                       <div class="customer-name">
-                        {{ customer.name }}
+                        {{ getCustomerName(customer) }}
                       </div>
+
                     </div>
+
                   </td>
 
-                  <!-- Phone -->
+                  <!-- PHONE -->
                   <td>
-                    {{ customer.phone }}
+                    {{ customer.phone_number || '—' }}
                   </td>
 
-                  <!-- Address -->
-                  <td>
-                    {{ customer.address || '—' }}
+                  <!-- ADDRESS -->
+                  <td [title]="getCustomerAddress(customer)">
+                    {{ getCustomerAddress(customer) }}
                   </td>
 
-                  <!-- Notes -->
+                  <!-- ACTIONS -->
                   <td>
-                      {{ customer.notes || '—' }}
-                  </td>
 
-                  <!-- Balance -->
-                  <td>
-                    <span [class.balance-due]="customer.balance > 0" [class.balance-clear]="customer.balance <= 0" >
-                      {{ customer.balance | number:'1.2-2' }} EGP
-                    </span>
-                  </td>
-
-                  <!-- Status -->
-                  <td>
-                    <span class="status-badge" [class.active]="customer.status === 'Active'" [class.inactive]="customer.status === 'Inactive'" >
-                      {{ customer.status }}
-                    </span>
-                  </td>
-
-                  <!-- Actions -->
-                  <td>
                     <div class="actions-cell">
-                      <!-- Edit -->
-                      <button type="button" class="action-btn edit" title="Edit Customer" (click)="openEditCustomerModal(customer)" >
-                        <i class="bi bi-pencil"></i>
+
+                      <!-- RESTORE -->
+                      <button
+                        type="button"
+                        class="action-btn restore"
+                        title="Restore Customer"
+                        [disabled]="isTrashActionProcessing(customer.id)"
+                        (click)="restoreCustomer(customer)"
+                      >
+                        <i class="bi bi-arrow-counterclockwise"></i>
                       </button>
-                    
-                      <!-- Delete -->
-                      <button type="button" class="action-btn delete" title="Delete Customer" (click)="deleteCustomer(customer)">
+
+                      <!-- PERMANENT DELETE -->
+                      <button
+                        type="button"
+                        class="action-btn delete"
+                        title="Permanently Delete"
+                        [disabled]="isTrashActionProcessing(customer.id)"
+                        (click)="permanentlyDeleteCustomer(customer)"
+                      >
                         <i class="bi bi-trash"></i>
                       </button>
+
                     </div>
+
                   </td>
+
                 </tr>
+
               }
+
             </tbody>
+
           </table>
+
         </div>
+
+
+        <!-- TRASH FOOTER -->
+        <footer class="table-footer">
+
+          <div class="records-info">
+
+            Showing all
+
+            <strong>{{ trashedCustomers.length }}</strong>
+
+            deleted customers
+
+          </div>
+
+        </footer>
+
       }
+
     }
+
+
+    <!-- ========================================== -->
+    <!-- ACTIVE CUSTOMERS VIEW -->
+    <!-- ========================================== -->
+
+    @else {
+
+
+      <!-- ACTIVE CUSTOMERS LOADING -->
+
+      @if (isLoading) {
+
+        <div class="state-container loading-state">
+
+          <i class="bi bi-arrow-repeat"></i>
+
+          <h3>Loading customers...</h3>
+
+          <p>Please wait while customer records are loaded.</p>
+
+        </div>
+
+      }
+
+
+      <!-- ACTIVE CUSTOMERS ERROR -->
+
+      @else if (errorMessage) {
+
+        <div class="state-container error-state">
+
+          <i class="bi bi-exclamation-circle"></i>
+
+          <h3>Unable to load customers</h3>
+
+          <p>{{ errorMessage }}</p>
+
+          <button
+            type="button"
+            (click)="loadCustomers()"
+          >
+            Try Again
+          </button>
+
+        </div>
+
+      }
+
+
+      <!-- EMPTY ACTIVE CUSTOMERS -->
+
+      @else if (filteredCustomers.length === 0) {
+
+        <div class="state-container empty-state">
+
+          <i class="bi bi-people"></i>
+
+          @if (searchTerm) {
+
+            <h3>No customers found</h3>
+
+            <p>
+              Try searching with a different name or phone number.
+            </p>
+
+          } @else {
+
+            <h3>No customers yet</h3>
+
+            <p>
+              Add your first customer to get started.
+            </p>
+
+          }
+
+        </div>
+
+      }
+
+
+      <!-- ACTIVE CUSTOMERS TABLE -->
+
+      @else {
+
+        <div class="table-wrapper">
+
+          <table>
+
+            <thead>
+
+              <tr>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (customer of filteredCustomers; track customer.id) {
+
+                <tr>
+
+                  <!-- CUSTOMER -->
+                  <td>
+
+                    <div class="customer-info">
+
+                      <div class="customer-avatar">
+                        {{ getCustomerName(customer).charAt(0).toUpperCase() }}
+                      </div>
+
+                      <div class="customer-name">
+                        {{ getCustomerName(customer) }}
+                      </div>
+
+                    </div>
+
+                  </td>
+
+                  <!-- PHONE -->
+                  <td>
+                    {{ customer.phone_number || '—' }}
+                  </td>
+
+                  <!-- ADDRESS -->
+                  <td [title]="getCustomerAddress(customer)">
+                    {{ getCustomerAddress(customer) }}
+                  </td>
+
+
+                  <!-- STATUS -->
+                  <td>
+
+                    <div class="customer-status-cell">
+
+                      <span
+                        class="status-badge"
+                        [class.active]="customer.is_active"
+                        [class.inactive]="!customer.is_active"
+                      >
+                        {{ customer.is_active ? 'Active' : 'Inactive' }}
+                      </span>
+
+                      <!-- OWNER ONLY -->
+                      @if (isOwner) {
+
+                        <button
+                          type="button"
+                          class="status-toggle-btn"
+                          [disabled]="isStatusUpdating(customer.id)"
+                          (click)="toggleCustomerStatus(customer)"
+                          [title]="customer.is_active
+                            ? 'Deactivate Customer'
+                            : 'Activate Customer'"
+                        >
+
+                          <i
+                            class="bi"
+                            [class.bi-toggle-on]="customer.is_active"
+                            [class.bi-toggle-off]="!customer.is_active"
+                          ></i>
+
+                        </button>
+
+                      }
+
+                    </div>
+
+                  </td>
+
+
+                  <!-- ACTIONS -->
+                  <td>
+
+                    <div class="actions-cell">
+
+                      <!-- EDIT -->
+                      <button
+                        type="button"
+                        class="action-btn edit"
+                        title="Edit Customer"
+                        (click)="openEditCustomerModal(customer)"
+                      >
+                        <i class="bi bi-pencil"></i>
+                      </button>
+
+                      <!-- DELETE -->
+                      <button
+                        type="button"
+                        class="action-btn delete"
+                        title="Move to Trash"
+                        (click)="deleteCustomer(customer)"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <!-- ACTIVE CUSTOMERS FOOTER -->
+        <footer class="table-footer">
+
+          <div class="records-info">
+
+            Showing all
+
+            <strong>{{ filteredCustomers.length }}</strong>
+
+            customer records
+
+          </div>
+
+        </footer>
+
+      }
+
+    }
+
   </div>
+
 </div>

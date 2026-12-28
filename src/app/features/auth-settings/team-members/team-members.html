@@ -1,221 +1,870 @@
+
 <div class="team-members-page">
-  <div class="page-header">
-    <div class="header-text">
-      <h2>Team Members</h2>
-      <p>Manage your store team members</p>
+
+  @if (canManageTeam()) {
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-text">
+        <h2>Team Members</h2>
+        <p>Manage your store team members</p>
+      </div>
+
+      @if (activeTab === 'members') {
+        <button
+          class="add-btn"
+          type="button"
+          (click)="openAddModal()">
+          <i class="bi bi-person-plus-fill"></i>
+          Add Member
+        </button>
+      }
     </div>
-    @if (canAddUser()) {
-      <button class="add-btn" type="button" (click)="openAddModal()">
-        <i class="bi bi-person-plus-fill"></i>
-        Add Member
+
+    <!-- Current User Information -->
+    <!-- <div class="role-info">
+      <i class="bi bi-shield-check"></i>
+      <span>
+        Logged in as:
+        <strong>{{ getCurrentRole() }}</strong>
+      </span>
+    </div> -->
+
+    <!-- Navigation Tabs -->
+    <div class="team-tabs">
+
+      <button
+        type="button"
+        class="team-tab"
+        [class.active]="activeTab === 'members'"
+        (click)="setActiveTab('members')">
+        <i class="bi bi-people"></i>
+        Team Members
+        <span>{{ totalUsers }}</span>
       </button>
-    }
-  </div>
-  <div class="role-info">
-    <i class="bi bi-shield-check"></i>
-    <span>Logged in as: <strong>{{ getCurrentRole() }}</strong></span>
-  </div>
-  <div class="members-card">
-    <div class="table-wrapper">
-      <table class="members-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Name</th>
-            <th>Username</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (user of users; track user.id; let i = $index) {
-            <tr>
-              <td>{{ i + 1 }}</td>
-              <td>
-                <div class="member-name">
-                  <div class="avatar">{{ user.name.charAt(0).toUpperCase() }}</div>
-                  <span>{{ user.name }}</span>
-                </div>
-              </td>
-              <td><span class="username">{{ user.username }}</span></td>
-              <td>
-                @if (user.role === 'Owner') {
-                  <span class="role-badge owner"><i class="bi bi-shield-fill-check"></i>Owner</span>
-                } @else if (user.role === 'Manager') {
-                  <span class="role-badge manager"><i class="bi bi-person-badge-fill"></i>Manager</span>
-                } @else {
-                  <span class="role-badge employee"><i class="bi bi-person-fill"></i>Employee</span>
-                }
-              </td>
-              <td>
-                @if (user.status === 'Active') {
-                  <span class="status-badge active"><span class="status-dot"></span>Active</span>
-                } @else {
-                  <span class="status-badge inactive"><span class="status-dot"></span>Inactive</span>
-                }
-              </td>
-              <td>
-                <div class="actions">
-                  @if (canEditUser(user)) {
-                    <button type="button" class="action-btn edit-btn" title="Edit Member" (click)="openEditModal(user)">
-                      <i class="bi bi-pencil-fill"></i>
-                    </button>
-                  }
-                  @if (canDeleteUser(user) && getCurrentUser()?.id !== user.id) {
-                    <button type="button" class="action-btn delete-btn" title="Delete Member" (click)="deleteUser(user)">
-                      <i class="bi bi-trash-fill"></i>
-                    </button>
-                  }
-                  @if (!canEditUser(user) && !canDeleteUser(user)) {
-                    <span class="view-only"><i class="bi bi-eye"></i>View Only</span>
-                  }
-                </div>
-              </td>
-            </tr>
-          }
-          @if (users.length === 0) {
-            <tr>
-              <td colspan="6" class="empty-state">
-                <div class="empty-content">
-                  <i class="bi bi-people"></i>
-                  <h3>No Team Members</h3>
-                  <p>There are no team members yet.</p>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+
+      <button
+        type="button"
+        class="team-tab"
+        [class.active]="activeTab === 'trash'"
+        (click)="setActiveTab('trash')">
+        <i class="bi bi-trash3"></i>
+        Trash
+        <span>{{ totalTrashedUsers }}</span>
+      </button>
+
     </div>
-  </div>
-  @if (showModal) {
-    <div class="modal-overlay" (click)="closeModal()">
-      <div class="user-modal" role="dialog" aria-modal="true" [attr.aria-label]="isEditMode ? 'Edit Member' : 'Add Member'" (click)="$event.stopPropagation()">
-        <div class="modal-header">
-          <div>
-            <h3>@if (isEditMode) { Edit Member } @else { Add Member }</h3>
-            <p>@if (isEditMode) { Update team member information } @else { Add a new member to your team }</p>
-          </div>
-          <button type="button" class="close-btn" aria-label="Close modal" (click)="closeModal()">
-            <i class="bi bi-x-lg"></i>
-          </button>
+
+
+    <!-- ==========================================
+         ACTIVE MEMBERS
+    =========================================== -->
+
+    @if (activeTab === 'members') {
+
+      <div class="members-card">
+
+        <div
+          class="table-wrapper members-scroll-wrapper"
+          (scroll)="onMembersScroll($event)">
+
+          <table class="members-table">
+
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Member</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <!-- Initial Loading -->
+              @if (isLoadingUsers && users.length === 0) {
+                <tr>
+                  <td colspan="7" class="empty-state">
+                    <div class="empty-content">
+                      <i class="bi bi-arrow-repeat"></i>
+                      <h6>Loading Members...</h6>
+                    </div>
+                  </td>
+                </tr>
+              }
+
+              <!-- Members -->
+              @for (user of users; track user.id; let i = $index) {
+
+                <tr>
+
+                  <td>{{ i + 1 }}</td>
+
+                  <!-- Member -->
+                  <td>
+                    <div class="member-name">
+
+                      @if (user.avatar) {
+                        <img
+                          class="avatar"
+                          [src]="user.avatar"
+                          [alt]="getFullName(user)">
+                      } @else {
+                        <div class="avatar">
+                          {{ getInitial(user) }}
+                        </div>
+                      }
+
+                      <div class="member-details">
+                        <span>{{ getFullName(user) }}</span>
+
+                        @if (isOwnAccount(user)) {
+                          <small>Your account</small>
+                        }
+                      </div>
+
+                    </div>
+                  </td>
+
+                  <!-- Email -->
+                  <td>
+                    <span class="username">
+                      {{ user.email }}
+                    </span>
+                  </td>
+
+                  <!-- Phone -->
+                  <td>
+                    <span class="phone-number">
+                      {{ user.phone_number || '—' }}
+                    </span>
+                  </td>
+
+                  <!-- Role -->
+                  <td>
+
+                    @if (user.role === 'owner') {
+
+                      <span class="role-badge owner">
+                        <i class="bi bi-shield-fill-check"></i>
+                        Owner
+                      </span>
+
+                    } @else if (canChangeRole(user)) {
+
+                      <div
+                        class="role-control"
+                        (click)="$event.stopPropagation()">
+
+                        <div class="custom-dropdown role-dropdown">
+
+                          <button
+                            type="button"
+                            class="dropdown-trigger"
+                            [attr.aria-expanded]="openRoleDropdownId === user.id"
+                            [attr.aria-label]="'Change role for ' + getFullName(user)"
+                            (click)="toggleRoleDropdown(user.id)">
+
+                            <span>{{ getRoleLabel(user.role) }}</span>
+                            <i class="bi bi-chevron-down dropdown-arrow"></i>
+
+                          </button>
+
+                          @if (openRoleDropdownId === user.id) {
+
+                            <div class="dropdown-menu">
+
+                              <button
+                                type="button"
+                                class="dropdown-option"
+                                [class.selected]="user.role === 'employee'"
+                                (click)="selectRole(user, 'employee')">
+
+                                <span class="option-label">
+                                  <i class="bi bi-person-fill"></i>
+                                  Employee
+                                </span>
+
+                                @if (user.role === 'employee') {
+                                  <i class="bi bi-check-lg option-check"></i>
+                                }
+
+                              </button>
+
+                              <button
+                                type="button"
+                                class="dropdown-option"
+                                [class.selected]="user.role === 'manager'"
+                                (click)="selectRole(user, 'manager')">
+
+                                <span class="option-label">
+                                  <i class="bi bi-person-badge-fill"></i>
+                                  Manager
+                                </span>
+
+                                @if (user.role === 'manager') {
+                                  <i class="bi bi-check-lg option-check"></i>
+                                }
+
+                              </button>
+
+                            </div>
+                          }
+
+                        </div>
+                      </div>
+
+                    } @else {
+
+                      <span
+                        class="role-badge"
+                        [class.manager]="user.role === 'manager'"
+                        [class.employee]="user.role === 'employee'">
+
+                        @if (user.role === 'manager') {
+                          <i class="bi bi-person-badge-fill"></i>
+                        } @else {
+                          <i class="bi bi-person-fill"></i>
+                        }
+
+                        {{ getRoleLabel(user.role) }}
+
+                      </span>
+
+                    }
+
+                  </td>
+
+                  <!-- Status -->
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.active]="user.is_active"
+                      [class.inactive]="!user.is_active">
+
+                      <span class="status-dot"></span>
+                      {{ getStatusLabel(user) }}
+
+                    </span>
+                  </td>
+
+                  <!-- Active Member Actions -->
+                  <td>
+                    <div class="actions">
+
+                      @if (canEditUser(user)) {
+                        <button
+                          type="button"
+                          class="action-btn edit-btn"
+                          title="Edit Member"
+                          (click)="openEditModal(user)">
+
+                          <i class="bi bi-pencil-fill"></i>
+                        </button>
+                      }
+
+                      @if (canChangeStatus(user)) {
+                        <button
+                          type="button"
+                          class="status-action-btn"
+                          [class.activate]="!user.is_active"
+                          [class.deactivate]="user.is_active"
+                          [title]="user.is_active ? 'Deactivate Account' : 'Activate Account'"
+                          (click)="toggleStatus(user)">
+
+                          <i
+                            class="bi"
+                            [class.bi-toggle-on]="user.is_active"
+                            [class.bi-toggle-off]="!user.is_active">
+                          </i>
+                        </button>
+                      }
+
+                      @if (canDeleteUser(user)) {
+                        <button
+                          type="button"
+                          class="action-btn delete-btn"
+                          title="Move to Trash"
+                          (click)="deleteUser(user)">
+
+                          <i class="bi bi-trash-fill"></i>
+                        </button>
+                      }
+
+                      @if (isOwnAccount(user)) {
+                        <span class="view-only">
+                          <i class="bi bi-eye"></i>
+                          View Only
+                        </span>
+                      }
+
+                    </div>
+                  </td>
+
+                </tr>
+
+              }
+
+              <!-- Load More Indicator -->
+              @if (isLoadingMoreUsers) {
+                <tr>
+                  <td colspan="7" class="load-more-cell">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Loading more members...
+                  </td>
+                </tr>
+              }
+
+              <!-- All Loaded -->
+              @if (
+                !isLoadingUsers &&
+                !isLoadingMoreUsers &&
+                users.length > 0 &&
+                currentUsersPage >= lastUsersPage
+              ) {
+                <tr>
+                  <td colspan="7" class="load-more-cell">
+                    All {{ totalUsers }} team members loaded
+                  </td>
+                </tr>
+              }
+
+              <!-- Empty Members -->
+              @if (!isLoadingUsers && users.length === 0) {
+                <tr>
+                  <td colspan="7" class="empty-state">
+                    <div class="empty-content">
+                      <i class="bi bi-people"></i>
+                      <h3>No Team Members</h3>
+                      <p>There are no team members yet.</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+
+            </tbody>
+
+          </table>
+
         </div>
-        <form class="user-form" (ngSubmit)="saveUser()">
-          <div class="form-fields">
-            <div class="form-group">
-              <label for="name">Full Name</label>
-              <div class="input-wrapper">
-                <i class="bi bi-person"></i>
-                <input type="text" id="name" name="name" [(ngModel)]="userForm.name" placeholder="Enter full name" autocomplete="off">
-              </div>
-              @if (getNameError()) {
-                <small class="input-error"><i class="bi bi-exclamation-circle"></i>{{ getNameError() }}</small>
-              } @else {
-                <small class="input-hint">Letters and spaces only</small>
-              }
-            </div>
-            <div class="form-group">
-              <label for="username">Username</label>
-              <div class="input-wrapper">
-                <i class="bi bi-person-circle"></i>
-                <input type="text" id="username" name="username" [(ngModel)]="userForm.username" placeholder="Enter username" autocomplete="off">
-              </div>
-              @if (getUsernameError()) {
-                <small class="input-error"><i class="bi bi-exclamation-circle"></i>{{ getUsernameError() }}</small>
-              } @else {
-                <small class="input-hint">Must start with a letter. Letters and numbers only.</small>
-              }
-            </div>
-            <div class="form-group">
-              <label for="password">Password</label>
-              <div class="input-wrapper">
-                <i class="bi bi-lock"></i>
-                <input type="password" id="password" name="password" [(ngModel)]="userForm.password" placeholder="Enter password" autocomplete="new-password">
-              </div>
-              @if (getPasswordError()) {
-                <small class="input-error"><i class="bi bi-exclamation-circle"></i>{{ getPasswordError() }}</small>
-              } @else {
-                <small class="input-hint">Minimum 6 characters</small>
-              }
-            </div>
+      </div>
 
-            <div class="form-group">
-              <label id="role-label">Role</label>
-              <div class="custom-dropdown" [class.open]="openDropdown === 'role'">
-                <button type="button" class="dropdown-trigger" aria-labelledby="role-label" [attr.aria-expanded]="openDropdown === 'role'" (click)="toggleDropdown('role')">
-                  <i class="bi bi-shield dropdown-leading-icon"></i>
-                  <span>{{ userForm.role }}</span>
-                  <i class="bi bi-chevron-down dropdown-arrow"></i>
-                </button>
-                @if (openDropdown === 'role') {
-                  <div class="dropdown-menu">
-                    <button type="button" class="dropdown-option" [class.selected]="userForm.role === 'Employee'" (click)="selectRole('Employee')">
-                      <span class="option-label"><i class="bi bi-person-fill"></i>Employee</span>
-                      @if (userForm.role === 'Employee') {
-                        <i class="bi bi-check2 option-check"></i>
-                      }
-                    </button>
-                    <button type="button" class="dropdown-option" [class.selected]="userForm.role === 'Manager'" [disabled]="getCurrentRole() !== 'Owner'" (click)="selectRole('Manager')">
-                      <span class="option-label"><i class="bi bi-person-badge-fill"></i>Manager</span>
-                      @if (userForm.role === 'Manager') {
-                        <i class="bi bi-check2 option-check"></i>
-                      }
-                    </button>
-                    <button type="button" class="dropdown-option" [class.selected]="userForm.role === 'Owner'" [disabled]="getCurrentRole() !== 'Owner'" (click)="selectRole('Owner')">
-                      <span class="option-label"><i class="bi bi-shield-fill-check"></i>Owner</span>
-                      @if (userForm.role === 'Owner') {
-                        <i class="bi bi-check2 option-check"></i>
-                      }
-                    </button>
-                  </div>
+    }
+
+
+    <!-- ==========================================
+         TRASH
+    =========================================== -->
+
+    @if (activeTab === 'trash') {
+
+      <div class="trash-info">
+        <i class="bi bi-info-circle"></i>
+        <span>
+          Deleted accounts are permanently removed after 24 hours.
+          You can restore them during this period or permanently delete them.
+        </span>
+      </div>
+
+      <div class="members-card">
+
+        <div
+          class="table-wrapper trash-scroll-wrapper"
+          (scroll)="onTrashScroll($event)">
+
+          <table class="members-table">
+
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Member</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Deleted At</th>
+                <th>Remaining Time</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <!-- Initial Loading -->
+              @if (isLoadingTrash && trashedUsers.length === 0) {
+                <tr>
+                  <td colspan="8" class="empty-state">
+                    <div class="empty-content">
+                      <i class="bi bi-arrow-repeat"></i>
+                      <h6>Loading Trash...</h6>
+                    </div>
+                  </td>
+                </tr>
+              }
+
+              <!-- Trashed Members -->
+              @for (user of trashedUsers; track user.id; let i = $index) {
+
+                <tr>
+
+                  <td>{{ i + 1 }}</td>
+
+                  <!-- Member -->
+                  <td>
+                    <div class="member-name">
+                      <div class="avatar">
+                        {{ getInitial(user) }}
+                      </div>
+
+                      <span>{{ getFullName(user) }}</span>
+                    </div>
+                  </td>
+
+                  <!-- Email -->
+                  <td>
+                    <span class="username">
+                      {{ user.email }}
+                    </span>
+                  </td>
+
+                  <!-- Phone -->
+                  <td>
+                    <span class="phone-number">
+                      {{ user.phone_number || '—' }}
+                    </span>
+                  </td>
+
+                  <!-- Role -->
+                  <td>
+                    <span
+                      class="role-badge"
+                      [class.manager]="user.role === 'manager'"
+                      [class.employee]="user.role === 'employee'">
+
+                      {{ getRoleLabel(user.role) }}
+
+                    </span>
+                  </td>
+
+                  <!-- Deleted At -->
+                  <td>
+                    {{ user.deleted_at | date:'medium' }}
+                  </td>
+
+                  <!-- Remaining Time -->
+                  <td>
+                    <span
+                      class="remaining-time"
+                      [class.expired]="getRemainingTime(user.deleted_at).startsWith('Expired')">
+
+                      {{ getRemainingTime(user.deleted_at) }}
+
+                    </span>
+                  </td>
+
+                  <!-- Trash Actions -->
+                  <td>
+                    <div class="actions">
+
+                      <button
+                        type="button"
+                        class="action-btn restore-btn"
+                        title="Restore Account"
+                        [disabled]="getRemainingTime(user.deleted_at).startsWith('Expired')"
+                        (click)="restoreUser(user)">
+
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                      </button>
+
+                      <button
+                        type="button"
+                        class="action-btn force-delete-btn"
+                        title="Permanently Delete"
+                        (click)="forceDeleteUser(user)">
+
+                        <i class="bi bi-trash3-fill"></i>
+                      </button>
+
+                    </div>
+                  </td>
+
+                </tr>
+
+              }
+
+              <!-- Load More Indicator -->
+              @if (isLoadingMoreTrash) {
+                <tr>
+                  <td colspan="8" class="load-more-cell">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Loading more deleted accounts...
+                  </td>
+                </tr>
+              }
+
+              <!-- All Loaded -->
+              @if (
+                !isLoadingTrash &&
+                !isLoadingMoreTrash &&
+                trashedUsers.length > 0 &&
+                currentTrashPage >= lastTrashPage
+              ) {
+                <tr>
+                  <td colspan="8" class="load-more-cell">
+                    All {{ totalTrashedUsers }} deleted accounts loaded
+                  </td>
+                </tr>
+              }
+
+              <!-- Empty Trash -->
+              @if (!isLoadingTrash && trashedUsers.length === 0) {
+                <tr>
+                  <td colspan="8" class="empty-state">
+                    <div class="empty-content">
+                      <i class="bi bi-trash3"></i>
+                      <h6>Trash is Empty</h6>
+                      <p>Deleted team accounts will appear here.</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+      </div>
+
+    }
+
+
+    <!-- ==========================================
+         ADD / EDIT MODAL
+    =========================================== -->
+
+    @if (showModal) {
+
+      <div
+        class="modal-overlay"
+        (click)="closeModal()">
+
+        <div
+          class="user-modal"
+          role="dialog"
+          aria-modal="true"
+          [attr.aria-label]="isEditMode ? 'Edit Member' : 'Add Member'"
+          (click)="$event.stopPropagation()">
+
+          <!-- Modal Header -->
+          <div class="modal-header">
+
+            <div>
+              <h3>
+                @if (isEditMode) {
+                  Edit Member
+                } @else {
+                  Add Member
                 }
-              </div>
-            </div>
-            
-            <div class="form-group">
-              <label id="status-label">Status</label>
-              <div class="custom-dropdown" [class.open]="openDropdown === 'status'">
-                <button type="button" class="dropdown-trigger" aria-labelledby="status-label" [attr.aria-expanded]="openDropdown === 'status'" (click)="toggleDropdown('status')">
-                  <i class="bi bi-toggle-on dropdown-leading-icon"></i>
-                  <span>{{ userForm.status }}</span>
-                  <i class="bi bi-chevron-down dropdown-arrow"></i>
-                </button>
+              </h3>
 
-                @if (openDropdown === 'status') {
-                  <div class="dropdown-menu">
-                    <button type="button" class="dropdown-option" [class.selected]="userForm.status === 'Active'" (click)="selectStatus('Active')">
-                      <span class="option-label"><span class="status-option-dot active-dot"></span>Active</span>
-                      @if (userForm.status === 'Active') {
-                        <i class="bi bi-check2 option-check"></i>
-                      }
-                    </button>
-
-                    <button type="button" class="dropdown-option" [class.selected]="userForm.status === 'Inactive'" (click)="selectStatus('Inactive')">
-                      <span class="option-label"><span class="status-option-dot inactive-dot"></span>Inactive</span>
-                      @if (userForm.status === 'Inactive') {
-                        <i class="bi bi-check2 option-check"></i>
-                      }
-                    </button>
-                  </div>
+              <p>
+                @if (isEditMode) {
+                  Update team member personal information.
+                  Role can be changed from the members table.
+                } @else {
+                  Create a new team member account.
                 }
-              </div>
+              </p>
             </div>
-          </div>
-          <div class="modal-actions">
-            <button type="button" class="cancel-btn" (click)="closeModal()">Cancel</button>
-            <button type="submit" class="save-btn" [disabled]="!userForm.name.trim() || !userForm.username.trim() || !userForm.password.trim() || !!getNameError() || !!getUsernameError() || !!getPasswordError()">
-              @if (isEditMode) {
-                <i class="bi bi-check-lg"></i>
-                Update Member
-              } @else {
-                <i class="bi bi-person-plus-fill"></i>
-                Add Member
-              }
+
+            <button
+              type="button"
+              class="close-btn"
+              aria-label="Close modal"
+              (click)="closeModal()">
+
+              <i class="bi bi-x-lg"></i>
             </button>
+
           </div>
-        </form>
+
+          <!-- Form -->
+          <form
+          class="user-form"
+          (click)="isAddRoleDropdownOpen = false"
+          (ngSubmit)="saveUser()">
+
+            <div class="form-fields">
+
+              <!-- First Name -->
+              <div class="form-group">
+
+                <label for="first_name">First Name *</label>
+
+                <div class="input-wrapper">
+                  <i class="bi bi-person"></i>
+
+                  <input
+                    type="text"
+                    id="first_name"
+                    name="first_name"
+                    [(ngModel)]="userForm.first_name"
+                    placeholder="Enter first name"
+                    maxlength="255"
+                    autocomplete="given-name"
+                    required>
+                </div>
+
+              </div>
+
+              <!-- Last Name -->
+              <div class="form-group">
+
+                <label for="last_name">Last Name *</label>
+
+                <div class="input-wrapper">
+                  <i class="bi bi-person"></i>
+
+                  <input
+                    type="text"
+                    id="last_name"
+                    name="last_name"
+                    [(ngModel)]="userForm.last_name"
+                    placeholder="Enter last name"
+                    maxlength="255"
+                    autocomplete="family-name"
+                    required>
+                </div>
+
+              </div>
+
+              <!-- Email -->
+              <div class="form-group">
+
+                <label for="email">Email *</label>
+
+                <div class="input-wrapper">
+                  <i class="bi bi-envelope"></i>
+
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    [(ngModel)]="userForm.email"
+                    placeholder="Enter email address"
+                    maxlength="255"
+                    autocomplete="email"
+                    required>
+                </div>
+
+              </div>
+
+              <!-- Phone -->
+              <div class="form-group">
+
+                <label for="phone_number">Phone Number</label>
+
+                <div class="input-wrapper">
+                  <i class="bi bi-telephone"></i>
+
+                  <input
+                    type="tel"
+                    id="phone_number"
+                    name="phone_number"
+                    [(ngModel)]="userForm.phone_number"
+                    placeholder="Enter phone number"
+                    maxlength="15"
+                    autocomplete="tel">
+                </div>
+
+                <small class="input-hint">
+                  Maximum 15 characters.
+                </small>
+
+              </div>
+
+              <!-- Password (Add only) -->
+              @if (!isEditMode) {
+
+                <div class="form-group">
+
+                  <label for="password">Password *</label>
+
+                  <div class="input-wrapper">
+                    <i class="bi bi-lock"></i>
+
+                    <input
+                      type="password"
+                      id="password"
+                      name="password"
+                      [(ngModel)]="userForm.password"
+                      placeholder="Enter password"
+                      minlength="8"
+                      autocomplete="new-password"
+                      required>
+                  </div>
+
+                  <small class="input-hint">
+                    Minimum 8 characters.
+                  </small>
+
+                </div>
+
+                <!-- Password Confirmation -->
+                <div class="form-group">
+
+                  <label for="password_confirmation">
+                    Confirm Password *
+                  </label>
+
+                  <div class="input-wrapper">
+                    <i class="bi bi-lock-fill"></i>
+
+                    <input
+                      type="password"
+                      id="password_confirmation"
+                      name="password_confirmation"
+                      [(ngModel)]="userForm.password_confirmation"
+                      placeholder="Confirm password"
+                      minlength="8"
+                      autocomplete="new-password"
+                      required>
+                  </div>
+
+                </div>
+
+                <!-- Custom Role Dropdown -->
+                <div class="form-group">
+
+                  <label for="add-member-role">Role *</label>
+
+                  <div
+                    class="input-wrapper add-role-wrapper"
+                    (click)="$event.stopPropagation()">
+
+                    <i class="bi bi-shield"></i>
+
+                    <div class="custom-dropdown role-dropdown add-role-dropdown">
+
+                      <button
+                        type="button"
+                        id="add-member-role"
+                        class="dropdown-trigger"
+                        [attr.aria-expanded]="isAddRoleDropdownOpen"
+                        (click)="toggleAddRoleDropdown()">
+
+                        <span>{{ getRoleLabel(userForm.role) }}</span>
+
+                        <i class="bi bi-chevron-down dropdown-arrow"></i>
+
+                      </button>
+
+                      @if (isAddRoleDropdownOpen) {
+
+                        <div class="dropdown-menu">
+
+                          <button
+                            type="button"
+                            class="dropdown-option"
+                            [class.selected]="userForm.role === 'employee'"
+                            (click)="selectAddRole('employee')">
+
+                            <span class="option-label">
+                              <i class="bi bi-person-fill"></i>
+                              Employee
+                            </span>
+
+                            @if (userForm.role === 'employee') {
+                              <i class="bi bi-check-lg option-check"></i>
+                            }
+
+                          </button>
+
+                          <button
+                            type="button"
+                            class="dropdown-option"
+                            [class.selected]="userForm.role === 'manager'"
+                            (click)="selectAddRole('manager')">
+
+                            <span class="option-label">
+                              <i class="bi bi-person-badge-fill"></i>
+                              Manager
+                            </span>
+
+                            @if (userForm.role === 'manager') {
+                              <i class="bi bi-check-lg option-check"></i>
+                            }
+
+                          </button>
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                  <small class="input-hint">
+                    Choose Employee or Manager.
+                  </small>
+
+                </div>
+
+              }
+
+            </div>
+
+            <!-- Modal Actions -->
+            <div class="modal-actions">
+
+              <button
+                type="button"
+                class="cancel-btn"
+                (click)="closeModal()">
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="save-btn"
+                [disabled]="isSaving">
+
+                @if (isSaving) {
+                  <i class="bi bi-arrow-repeat"></i>
+                  Saving...
+                } @else if (isEditMode) {
+                  <i class="bi bi-check-lg"></i>
+                  Update Member
+                } @else {
+                  <i class="bi bi-person-plus-fill"></i>
+                  Add Member
+                }
+
+              </button>
+
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+
+    }
+
+  } @else {
+
+    <div class="members-card access-denied">
+      <div class="empty-content">
+        <i class="bi bi-shield-lock"></i>
+        <h3>Access Denied</h3>
+        <p>Only the Owner can manage team members.</p>
       </div>
     </div>
+
   }
+
 </div>

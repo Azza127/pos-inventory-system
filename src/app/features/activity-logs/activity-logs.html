@@ -1,0 +1,320 @@
+<div class="activity-logs-container">
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+  
+      <div class="header-content">
+  
+        <div class="header-icon">
+          <i class="bi bi-clock-history"></i>
+        </div>
+  
+        <div>
+          <h1 class="page-title">Activity Logs</h1>
+  
+          <p class="page-subtitle">
+            Track activities and changes made across your system.
+          </p>
+        </div>
+      </div>
+    </header>
+  
+  
+    <!-- LOADING -->
+    <div *ngIf="isLoading" class="state-message">
+  
+      <i class="bi bi-arrow-repeat spinning"></i>
+  
+      <span>Loading activity logs...</span>
+  
+    </div>
+  
+  
+<!-- ERROR -->
+<div
+  *ngIf="errorMessage && !isLoading"
+  class="state-message error-state"
+>
+  <i class="bi bi-exclamation-circle"></i>
+
+  <span>{{ errorMessage }}</span>
+
+</div>
+  
+  
+    <!-- CONTENT -->
+    <main
+      *ngIf="!isLoading && !errorMessage"
+      class="activity-content"
+    >
+  
+      <section class="activity-card">
+  
+        <!-- CARD HEADER -->
+        <div class="card-header">
+  
+          <div>
+            <h3>Recent Activities</h3>
+  
+            <p>
+              A record of actions performed by users.
+            </p>
+          </div>
+  
+          <div class="total-badge">
+            {{ total }} Records
+          </div>
+  
+        </div>
+  
+  
+        <!-- SCROLLABLE TABLE -->
+        <div class="table-wrapper">
+  
+          <table class="activity-table">
+  
+            <thead>
+              <tr>
+                <th>ACTIVITY</th>
+                <th>PERFORMED BY</th>
+                <th>SUBJECT</th>
+                <th>DATE & TIME</th>
+                <th>DETAILS</th>
+              </tr>
+            </thead>
+  
+            <tbody>
+  
+              <ng-container
+                *ngFor="let log of logs; trackBy: trackByLogId"
+              >
+  
+                <tr>
+  
+                  <!-- ACTIVITY -->
+                  <td class="activity-cell">
+  
+
+                    <div class="activity-info">
+
+                        <span
+                          class="event-badge"
+                          [ngClass]="getEventClass(log.event, log.description)"
+                        >
+                          {{ getEventLabel(log.event, log.description) }}
+                        </span>
+                      
+                        <span
+                          class="activity-description"
+                          [title]="log.description || 'No description'"
+                        >
+                          {{ log.description || 'No description' }}
+                        </span>
+                      
+                      </div>                      
+  
+                  </td>
+  
+  
+                  <!-- PERFORMED BY -->
+                  <td>
+  
+                    <div class="user-info">
+  
+                      <div class="user-avatar">
+  
+                        <span>
+                          {{ getInitials(getCauserName(log)) }}
+                        </span>
+  
+                        <img
+                          *ngIf="log.causer?.avatar"
+                          [src]="log.causer?.avatar"
+                          [alt]="getCauserName(log)"
+                          (error)="onAvatarError($event)"
+                        />
+  
+                      </div>
+  
+                      <span class="user-name">
+                        {{ getCauserName(log) }}
+                      </span>
+  
+                    </div>
+  
+                  </td>
+  
+  
+                  <!-- SUBJECT -->
+                  <td>
+                    <span class="subject-label">
+                      {{ getSubjectLabel(log) }}
+                    </span>
+                  </td>
+  
+  
+                  <!-- DATE -->
+                  <td>
+  
+                    <div class="date-info">
+  
+                      <span>
+                        {{ log.created_at | date:'dd MMM yyyy' }}
+                      </span>
+  
+                      <small>
+                        {{ log.created_at | date:'hh:mm a' }}
+                      </small>
+  
+                    </div>
+  
+                  </td>
+  
+  
+                  <!-- DETAILS -->
+                  <td>
+  
+                    <button
+                      *ngIf="hasProperties(log)"
+                      type="button"
+                      class="details-button"
+                      (click)="toggleDetails(log.id)"
+                    >
+                      <i
+                        class="bi"
+                        [ngClass]="isExpanded(log.id)
+                          ? 'bi-chevron-up'
+                          : 'bi-eye'"
+                      ></i>
+  
+                      {{ isExpanded(log.id) ? 'Hide' : 'View' }}
+  
+                    </button>
+  
+                    <span
+                      *ngIf="!hasProperties(log)"
+                      class="no-details"
+                    >
+                      —
+                    </span>
+  
+                  </td>
+  
+                </tr>
+  
+  
+
+                <!-- EXPANDED DETAILS -->
+                <tr
+                *ngIf="isExpanded(log.id)"
+                class="details-row"
+                >
+                <td colspan="5">
+
+                    <div class="details-content">
+
+                    <div class="details-heading">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>What changed?</strong>
+                    </div>
+
+                    <div
+                        class="details-list"
+                        *ngIf="getPropertyDetails(log) as details"
+                    >
+
+                        <div
+                        class="detail-item"
+                        *ngFor="let detail of details"
+                        >
+
+                        <div class="detail-label">
+                            {{ detail.label }}
+                        </div>
+
+                        <div class="detail-values">
+
+                            <div
+                            class="detail-value previous-value"
+                            *ngIf="detail.previousValue !== undefined"
+                            >
+                            <span class="value-caption">Before</span>
+                            <span>{{ detail.previousValue }}</span>
+                            </div>
+
+                            <div class="detail-value current-value">
+
+                            <span class="value-caption">
+                                {{ detail.previousValue !== undefined ? 'After' : 'Change' }}
+                            </span>
+
+                            <span>{{ detail.value }}</span>
+
+                            </div>
+
+                        </div>
+
+                        </div>
+
+                    </div>
+
+                    <p
+                        *ngIf="getPropertyDetails(log).length === 0"
+                        class="no-property-details"
+                    >
+                        No additional details are available for this activity.
+                    </p>
+
+                    </div>
+
+                </td>
+                </tr>
+
+  
+              </ng-container>
+  
+  
+              <!-- EMPTY STATE -->
+              <tr *ngIf="logs.length === 0">
+  
+                <td colspan="5" class="empty-cell">
+  
+                  <i class="bi bi-inbox"></i>
+  
+                  <strong>No activity logs found</strong>
+  
+                  <span>
+                    Activities will appear here when actions are recorded.
+                  </span>
+  
+                </td>
+  
+              </tr>
+  
+            </tbody>
+  
+          </table>
+  
+        </div>
+  
+  
+        <!-- FOOTER -->
+        <footer class="table-footer">
+  
+          <div class="records-info">
+  
+            Showing all
+  
+            <strong>{{ logs.length }}</strong>
+  
+            activity records
+  
+          </div>
+  
+        </footer>
+  
+      </section>
+  
+    </main>
+  
+  </div>

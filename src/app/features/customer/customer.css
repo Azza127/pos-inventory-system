@@ -854,3 +854,231 @@
       justify-content: center;
     }
   }
+
+
+/* ==========================================
+   CUSTOMER FORM - BACKEND FIELDS
+========================================== */
+
+.customer-modal {
+  max-width: 720px;
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header,
+.modal-footer {
+  flex-shrink: 0;
+}
+
+.modal-body {
+  max-height: calc(100vh - 190px);
+  overflow-y: auto;
+}
+
+/* Two-column customer form */
+
+.customer-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 16px;
+}
+
+.customer-form-grid .form-group {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.customer-form-grid .full-width {
+  grid-column: 1 / -1;
+}
+
+/* Form validation error */
+
+.modal-error-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid #E8C9C6;
+  border-radius: 8px;
+  background: #FDF2F1;
+  color: #C85C55;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.modal-error-message i {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Loading */
+
+.loading-state > i {
+  animation: spin 1s linear infinite;
+}
+
+/* Saving button */
+
+.save-customer-btn:disabled,
+.cancel-btn:disabled,
+.modal-close-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Address cell */
+
+tbody td:nth-child(3) {
+  max-width: 320px;
+  white-space: normal;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+  .customer-modal {
+    max-height: calc(100vh - 24px);
+  }
+
+  .customer-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-form-grid .full-width {
+    grid-column: auto;
+  }
+
+  .modal-body {
+    max-height: calc(100vh - 180px);
+  }
+
+}
+/* ظظظظظظظظظظظظظظظظظظظظظظظظظ */
+
+
+/* CUSTOMER STATUS ACTION */
+
+.customer-status-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-toggle-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #E3E7E7;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #159C92;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.status-toggle-btn:hover:not(:disabled) {
+  background: #E7F5F4;
+  border-color: #159C92;
+}
+
+.status-toggle-btn i {
+  font-size: 19px;
+}
+
+.status-toggle-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* ظظظظظظظظظظظظظظظظظظظظظظظظظظظظظظظظظ */
+
+/* CUSTOMER HEADER ACTIONS */
+
+.customer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trash-customers-btn,
+.back-customers-btn {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid #E3E7E7;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #536166;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.trash-customers-btn:hover {
+  background: #F9E9E7;
+  border-color: #E4B9B5;
+  color: #C85C55;
+}
+
+.back-customers-btn:hover {
+  background: #E7F5F4;
+  border-color: #159C92;
+  color: #087F78;
+}
+
+.trash-count {
+  min-width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 20px;
+  background: #F6E5E3;
+  color: #C85C55;
+  font-size: 10px;
+}
+
+/* RESTORE ACTION */
+
+.action-btn.restore {
+  color: #159C92;
+}
+
+.action-btn.restore:hover:not(:disabled) {
+  background: #E7F5F4;
+  border-color: #159C92;
+  color: #087F78;
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .customer-header-actions {
+    width: 100%;
+  }
+
+  .customer-header-actions button {
+    flex: 1;
+  }
+}
