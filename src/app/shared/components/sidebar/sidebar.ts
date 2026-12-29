@@ -118,6 +118,7 @@ export class SidebarComponent {
 
       dashboard: 'Dashboard',
       inventory: 'Inventory',
+      categories: 'Categories',
       products: 'Inventory',
       'purchase-invoices': 'Purchase Invoices',
       pos: 'Sales (POS)',

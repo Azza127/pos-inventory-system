@@ -1,6 +1,7 @@
+
 <div class="profile-page">
 
-  <!-- Page Heading -->
+  <!-- PAGE HEADING -->
   <div class="page-heading">
     <div>
       <span class="page-eyebrow">ACCOUNT SETTINGS</span>
@@ -11,111 +12,108 @@
 
 
   <!-- ==========================================
-       PROFILE OVERVIEW
+       PERSONAL INFORMATION + PROFILE OVERVIEW
   =========================================== -->
 
-  <section class="profile-card profile-overview">
+  <section class="profile-card personal-info-card">
 
-    <div class="profile-identity">
+    <!-- PROFILE OVERVIEW -->
+    <div class="profile-overview">
 
-      <div class="profile-name-row">
-        <h2>{{ displayName }}</h2>
-        <span class="role-badge">{{ user?.role }}</span>
-      </div>
+      <!-- USER IDENTITY -->
+      <div class="profile-identity">
 
-      <p>{{ user?.email }}</p>
-
-    </div>
-
-
-    <!-- Avatar -->
-    <div class="avatar-wrapper">
-
-      <img
-        *ngIf="avatarSrc; else defaultAvatar"
-        [src]="avatarSrc"
-        alt="Profile picture"
-        class="profile-image"
-      />
-
-      <ng-template #defaultAvatar>
-        <div class="profile-initials">
-          {{ initials }}
+        <div class="profile-name-row">
+          <h2>{{ displayName }}</h2>
+          <span class="role-badge">{{ user?.role }}</span>
         </div>
-      </ng-template>
 
-
-      <!-- Avatar Edit Trigger -->
-      <button
-        #avatarTrigger
-        type="button"
-        class="avatar-edit-trigger"
-        (click)="toggleAvatarMenu()"
-        [attr.aria-expanded]="avatarMenuOpen"
-        aria-label="Edit profile picture"
-        title="Edit profile picture">
-
-        <i class="bi bi-camera-fill"></i>
-
-      </button>
-
-
-      <!-- Avatar Menu -->
-      <div
-        #avatarMenu
-        class="avatar-actions"
-        *ngIf="avatarMenuOpen">
-
-        <button
-          type="button"
-          (click)="openFilePicker()">
-
-          <i class="bi bi-upload"></i>
-          Upload new photo
-
-        </button>
-
-
-        <button
-          type="button"
-          class="remove-photo"
-          *ngIf="avatarSrc"
-          (click)="removePhoto()">
-
-          <i class="bi bi-trash"></i>
-          Remove photo
-
-        </button>
+        <p>{{ user?.email }}</p>
 
       </div>
 
 
-      <!-- Hidden File Input -->
-      <input
-        #photoInput
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        hidden
-        (change)="onPhotoSelected($event)"
-      />
+      <!-- AVATAR -->
+      <div class="avatar-wrapper">
+
+        <img
+          *ngIf="avatarSrc; else defaultAvatar"
+          [src]="avatarSrc"
+          alt="Profile picture"
+          class="profile-image"
+        />
+
+        <ng-template #defaultAvatar>
+          <div class="profile-initials">
+            {{ initials }}
+          </div>
+        </ng-template>
 
 
-      <small class="avatar-error" *ngIf="avatarError">
-        {{ avatarError }}
-      </small>
+        <!-- AVATAR EDIT TRIGGER -->
+        <button
+          #avatarTrigger
+          type="button"
+          class="avatar-edit-trigger"
+          (click)="toggleAvatarMenu()"
+          [attr.aria-expanded]="avatarMenuOpen"
+          aria-label="Edit profile picture"
+          title="Edit profile picture">
+
+          <i class="bi bi-camera-fill"></i>
+
+        </button>
+
+
+        <!-- AVATAR MENU -->
+        <div
+          #avatarMenu
+          class="avatar-actions"
+          *ngIf="avatarMenuOpen">
+
+          <button
+            type="button"
+            (click)="openFilePicker()">
+
+            <i class="bi bi-upload"></i>
+            Upload new photo
+
+          </button>
+
+
+          <button
+            type="button"
+            class="remove-photo"
+            *ngIf="avatarSrc"
+            (click)="removePhoto()">
+
+            <i class="bi bi-trash"></i>
+            Remove photo
+
+          </button>
+
+        </div>
+
+
+        <!-- HIDDEN FILE INPUT -->
+        <input
+          #photoInput
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          hidden
+          (change)="onPhotoSelected($event)"
+        />
+
+        <small class="avatar-error" *ngIf="avatarError">
+          {{ avatarError }}
+        </small>
+
+      </div>
 
     </div>
 
-  </section>
 
-
-
-  <!-- ==========================================
-       PERSONAL INFORMATION
-  =========================================== -->
-
-  <section class="profile-card">
-
+    <!-- PERSONAL INFORMATION HEADING -->
     <div class="section-heading">
 
       <div>
@@ -128,9 +126,10 @@
     </div>
 
 
+    <!-- PROFILE FIELDS -->
     <div class="profile-fields">
 
-      <!-- First Name -->
+      <!-- FIRST NAME -->
       <div class="field-group">
 
         <label for="firstName">First Name</label>
@@ -147,7 +146,7 @@
       </div>
 
 
-      <!-- Last Name -->
+      <!-- LAST NAME -->
       <div class="field-group">
 
         <label for="lastName">Last Name</label>
@@ -164,7 +163,7 @@
       </div>
 
 
-      <!-- Phone Number -->
+      <!-- PHONE NUMBER -->
       <div class="field-group">
 
         <label for="phoneNumber">Phone Number</label>
@@ -186,7 +185,7 @@
       </div>
 
 
-      <!-- Email - Owner Can Edit -->
+      <!-- EMAIL - OWNER CAN EDIT -->
       @if (canEditEmail) {
 
         <div class="field-group">
@@ -234,7 +233,7 @@
       }
 
 
-      <!-- Account Role -->
+      <!-- ACCOUNT ROLE -->
       <div class="field-group">
 
         <label for="accountRole">Account Role</label>
@@ -258,7 +257,7 @@
     </div>
 
 
-    <!-- Personal Information Actions -->
+    <!-- PERSONAL INFORMATION ACTIONS -->
     <div class="section-actions">
 
       <p class="api-note" *ngIf="profileMessage">
@@ -314,7 +313,7 @@
 
     <div class="password-fields">
 
-      <!-- Current Password -->
+      <!-- CURRENT PASSWORD -->
       <div class="field-group">
 
         <label for="currentPassword">Current Password</label>
@@ -331,7 +330,7 @@
       </div>
 
 
-      <!-- New Password -->
+      <!-- NEW PASSWORD -->
       <div class="field-group">
 
         <label for="newPassword">New Password</label>
@@ -352,7 +351,7 @@
       </div>
 
 
-      <!-- Confirm Password -->
+      <!-- CONFIRM PASSWORD -->
       <div class="field-group">
 
         <label for="confirmPassword">Confirm New Password</label>
@@ -384,7 +383,7 @@
     </div>
 
 
-    <!-- Password Actions -->
+    <!-- PASSWORD ACTIONS -->
     <div class="section-actions">
 
       <p class="api-note" *ngIf="passwordMessage">

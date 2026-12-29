@@ -238,7 +238,7 @@ export class CustomerApiService {
   ): Observable<Customer[]> {
 
     return this.http.get<unknown>(
-      `${this.apiUrl}/trash`,
+      `${this.apiUrl}/trashed`,
       {
         ...this.requestOptions,
         params: { page: String(page) }

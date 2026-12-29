@@ -781,3 +781,169 @@
       flex-basis: 32px;
     }
   }
+  /* ظظظظظظظظظظظظظظظظظظظظظظظظ */
+  /* CATEGORY STATUS BADGES */
+
+.category-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.category-status-badge.is-active {
+  color: #087F78;
+  background: rgba(21, 156, 146, 0.10);
+  border: 1px solid rgba(21, 156, 146, 0.20);
+}
+
+.category-status-badge.is-inactive {
+  color: #C85C55;
+  background: rgba(200, 92, 85, 0.08);
+  border: 1px solid rgba(200, 92, 85, 0.20);
+}
+
+/* DISABLED BUTTONS */
+
+.icon-btn:disabled,
+.add-category-btn:disabled,
+.modal-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* CATEGORIES TABLE FIX */
+
+.categories-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.categories-table-wrapper table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Column widths */
+.categories-table-wrapper th:nth-child(1),
+.categories-table-wrapper td:nth-child(1) {
+  width: 40%;
+}
+
+.categories-table-wrapper th:nth-child(2),
+.categories-table-wrapper td:nth-child(2) {
+  width: 15%;
+}
+
+.categories-table-wrapper th:nth-child(3),
+.categories-table-wrapper td:nth-child(3) {
+  width: 18%;
+}
+
+.categories-table-wrapper th:nth-child(4),
+.categories-table-wrapper td:nth-child(4) {
+  width: 27%;
+}
+
+/* Prevent content from expanding the table */
+.categories-table-wrapper td {
+  overflow: hidden;
+}
+
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+}
+
+/* Mobile */
+@media (max-width: 620px) {
+  .categories-table-wrapper th:nth-child(1),
+  .categories-table-wrapper td:nth-child(1) {
+    width: 42%;
+  }
+
+  .categories-table-wrapper th:nth-child(2),
+  .categories-table-wrapper td:nth-child(2) {
+    width: 14%;
+  }
+
+  .categories-table-wrapper th:nth-child(3),
+  .categories-table-wrapper td:nth-child(3) {
+    width: 20%;
+  }
+
+  .categories-table-wrapper th:nth-child(4),
+  .categories-table-wrapper td:nth-child(4) {
+    width: 24%;
+  }
+}
+/* ظظظظظظظظظظظظظظظظظظظظظظظظ */
+/* ==========================================
+   FIXED CATEGORIES TABLE HEIGHT
+========================================== */
+
+.categories-card {
+  height: clamp(440px, calc(100vh - 324px), 576px);
+  min-height: 640px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Keep card header fixed */
+.categories-card .card-header {
+  flex-shrink: 0;
+}
+
+/* Internal table scrolling */
+.categories-table-wrapper {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #B8DCD9 #F7F9FA;
+}
+
+/* Scrollbar styling */
+.categories-table-wrapper::-webkit-scrollbar {
+  width: 8px;
+}
+
+.categories-table-wrapper::-webkit-scrollbar-track {
+  background: #F7F9FA;
+}
+
+.categories-table-wrapper::-webkit-scrollbar-thumb {
+  background: #B8DCD9;
+  border-radius: 10px;
+}
+
+.categories-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #159C92;
+}
+
+/* Keep table header visible while scrolling */
+.categories-table-wrapper thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #F7F8F8;
+}

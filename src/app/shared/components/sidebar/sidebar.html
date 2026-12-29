@@ -36,6 +36,13 @@
       <span>Inventory</span>
     </a>
 
+    @if (userRole === 'Owner') {
+      <a routerLink="/categories" routerLinkActive="active">
+        <i class="bi bi-tags"></i>
+        <span>Categories</span>
+      </a>
+    }
+
     @if (userRole === 'Manager' || userRole === 'Owner') {
       <a routerLink="/purchase-invoices" routerLinkActive="active">
         <i class="bi bi-receipt"></i>

@@ -29,7 +29,7 @@ export const routes: Routes = [
   { path: 'profile', component: ProfileComponent, canActivate: [authGuard, roleGuard], data: { roles: ['Employee', 'Manager', 'Owner'] } },
   { path: 'dashboard', component: Dashboard, canActivate: [authGuard, roleGuard], data: { roles: ['Employee', 'Manager', 'Owner'] } },
   { path: 'products', component: Products, canActivate: [authGuard, roleGuard], data: { roles: ['Employee', 'Manager', 'Owner'] } },
-  { path: 'categories', component: Categories, canActivate: [authGuard, roleGuard], data: { roles: ['Employee', 'Manager', 'Owner'] } },
+  { path: 'categories', component: Categories, canActivate: [authGuard, roleGuard], data: { roles: ['Owner'] } },
   { path: 'customers', component: Customer, canActivate: [authGuard, roleGuard], data: { roles: ['Employee', 'Manager', 'Owner'] } },
   { path: 'suppliers', component: Supplier, canActivate: [authGuard, roleGuard], data: { roles: ['Employee', 'Manager', 'Owner'] }},
   { path: 'inventory', component: Products, canActivate: [authGuard, roleGuard], data: { roles: ['Employee', 'Manager', 'Owner'] } },

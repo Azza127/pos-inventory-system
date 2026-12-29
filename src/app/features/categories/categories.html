@@ -1,157 +1,453 @@
 <div class="categories-page">
-    <!-- Page Header -->
+
+    <!-- PAGE HEADER -->
     <div class="page-header">
+
         <div class="page-title">
-            <span class="page-eyebrow">PRODUCT MANAGEMENT</span>
-            <h1> Categories</h1>
-            <p> Organize your products into clear and manageable categories.</p>
+
+            <span class="page-eyebrow">
+                PRODUCT MANAGEMENT
+            </span>
+
+            <h1>Categories</h1>
+
+            <p>
+                Organize your products into clear and manageable categories.
+            </p>
+
         </div>
 
-        <button type="button" class="add-category-btn" (click)="openAddCategory()">
-            <span class="add-icon">+</span>
-            Add Category
-        </button>
+        @if (isOwner) {
+
+            <button
+                type="button"
+                class="add-category-btn"
+                (click)="openAddCategory()"
+                [disabled]="isLoading || isSaving">
+
+                <span class="add-icon">+</span>
+                Add Category
+
+            </button>
+
+        }
+
     </div>
 
-    <!-- Categories Card -->
+
+    <!-- CATEGORIES CARD -->
     <div class="categories-card">
+
+        <!-- CARD HEADER -->
         <div class="card-header">
+
             <div class="card-title">
+
                 <div class="card-title-icon">
+
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M4 6.5h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
                         <path d="M4 6.5v-.5a2 2 0 0 1 2-2h4l2 2" />
                     </svg>
+
                 </div>
 
                 <div>
+
                     <h2>All Categories</h2>
-                    <span> {{ categories.length }} {{ categories.length === 1 ? 'category' : 'categories' }} </span>
+
+                    <span>
+                        {{ categories.length }}
+                        {{ categories.length === 1 ? 'category' : 'categories' }}
+                    </span>
+
                 </div>
+
             </div>
-            <div class="category-count"> {{ categories.length }} </div>
+
+            <div class="category-count">
+                {{ categories.length }}
+            </div>
+
         </div>
 
-        <!-- Table -->
+
+        <!-- TABLE -->
         <div class="categories-table-wrapper">
+
             <table>
+
                 <thead>
+
                     <tr>
                         <th>Category</th>
                         <th>ID</th>
+                        <th>Status</th>
                         <th>Actions</th>
                     </tr>
+
                 </thead>
 
+
                 <tbody>
-                    @for (category of categories; track category.id) {
+
+                    <!-- LOADING -->
+                    @if (isLoading) {
+
                         <tr>
-                            <td>
-                                <div class="category-info">
-                                    <div class="category-avatar"> {{ category.name.charAt(0).toUpperCase() }} </div>
-                                    <div class="category-name-wrapper">
-                                        <div class="category-name"> {{ category.name }} </div>
-                                        <span class="category-label"> Product category </span>
-                                    </div>
-                                </div>
+
+                            <td colspan="4" class="empty-state">
+
+                                <h3>Loading categories...</h3>
+
+                                <p>
+                                    Please wait while categories are being loaded.
+                                </p>
+
                             </td>
 
-                            <td>
-                                <span class="category-id"> #{{ category.id }} </span>
-                            </td>
-
-                            <td>
-                                <div class="actions-cell">
-                                    <button type="button" class="icon-btn edit-btn" (click)="openEditCategory(category)" title="Edit category" aria-label="Edit category">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M4 17.25V20h2.75L17.81 9.94l-2.75-2.75L4 17.25z"/>
-                                            <path d="M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 2.75 2.75 2.83-.83z" />
-                                        </svg>
-                                        <span>Edit</span>
-                                    </button>
-
-                                    <button type="button" class="icon-btn delete-btn" (click)="openDeleteCategory(category)" title="Delete category" aria-label="Delete category">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true" >
-                                            <path d="M6 7h12" />
-                                            <path d="M9 7V5h6v2" />
-                                            <path d="M8 7l1 13h6l1-13" />
-                                            <path d="M10 11v5" />
-                                            <path d="M14 11v5" />
-                                        </svg>
-                                        <span>Delete</span>
-                                    </button>
-                                </div>
-                            </td>
                         </tr>
+
                     }
 
-                    @if (categories.length === 0) {
+
+                    <!-- ERROR -->
+                    @else if (loadError) {
+
                         <tr>
-                            <td colspan="3"  class="empty-state">
+
+                            <td colspan="4" class="empty-state">
+
+                                <h3>Unable to load categories</h3>
+
+                                <p>
+                                    {{ loadError }}
+                                </p>
+
+                                <button
+                                    type="button"
+                                    class="empty-add-btn"
+                                    (click)="loadCategories()">
+
+                                    Try Again
+
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+
+                    <!-- CATEGORIES LIST -->
+                    @else if (categories.length > 0) {
+
+                        @for (category of categories; track category.id) {
+
+                            <tr>
+
+                                <!-- CATEGORY NAME -->
+                                <td>
+
+                                    <div class="category-info">
+
+                                        <div class="category-avatar">
+                                            {{ category.name.charAt(0).toUpperCase() }}
+                                        </div>
+
+                                        <div class="category-name-wrapper">
+
+                                            <div class="category-name">
+                                                {{ category.name }}
+                                            </div>
+
+                                            <span class="category-label">
+                                                Product category
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- CATEGORY ID -->
+                                <td>
+
+                                    <span class="category-id">
+                                        #{{ category.id }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- CATEGORY STATUS -->
+                                <td>
+
+                                    <span
+                                        class="category-status-badge"
+                                        [class.is-active]="category.is_active !== false"
+                                        [class.is-inactive]="category.is_active === false">
+
+                                        {{
+                                            category.is_active === false
+                                                ? 'Inactive'
+                                                : 'Active'
+                                        }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- ACTIONS -->
+                                <td>
+
+                                    <div class="actions-cell">
+
+                                        @if (isOwner) {
+
+                                            <!-- EDIT -->
+                                            <button
+                                                type="button"
+                                                class="icon-btn edit-btn"
+                                                (click)="openEditCategory(category)"
+                                                [disabled]="isSaving"
+                                                title="Edit category"
+                                                aria-label="Edit category">
+
+                                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M4 17.25V20h2.75L17.81 9.94l-2.75-2.75L4 17.25z"/>
+                                                    <path d="M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 2.75 2.75 2.83-.83z" />
+                                                </svg>
+
+                                                <span>Edit</span>
+
+                                            </button>
+
+
+                                            <!-- ACTIVATE / DEACTIVATE -->
+                                            <button
+                                                type="button"
+                                                class="icon-btn"
+                                                [class.delete-btn]="category.is_active !== false"
+                                                [class.edit-btn]="category.is_active === false"
+                                                (click)="toggleCategoryStatus(category)"
+                                                [disabled]="updatingCategoryStatusId !== null"
+                                                [title]="category.is_active === false ? 'Activate category' : 'Deactivate category'">
+
+                                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M12 5v14"/>
+                                                    <path d="M5 12h14"/>
+                                                </svg>
+
+                                                <span>
+
+                                                    @if (updatingCategoryStatusId === category.id) {
+                                                        Updating...
+                                                    } @else {
+                                                        {{
+                                                            category.is_active === false
+                                                                ? 'Activate'
+                                                                : 'Deactivate'
+                                                        }}
+                                                    }
+
+                                                </span>
+
+                                            </button>
+
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    }
+
+
+                    <!-- EMPTY STATE -->
+                    @else {
+
+                        <tr>
+
+                            <td colspan="4" class="empty-state">
+
                                 <div class="empty-icon">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true" >
+
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
                                         <path d="M4 6.5h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
                                     </svg>
+
                                 </div>
 
                                 <h3>No categories found</h3>
-                                <p> Create your first category to organize your products. </p>
 
-                                <button type="button" class="empty-add-btn" (click)="openAddCategory()" >
-                                    + Add Category
-                                </button>
+                                <p>
+                                    Create your first category to organize your products.
+                                </p>
+
+                                @if (isOwner) {
+
+                                    <button
+                                        type="button"
+                                        class="empty-add-btn"
+                                        (click)="openAddCategory()">
+
+                                        + Add Category
+
+                                    </button>
+
+                                }
+
                             </td>
+
                         </tr>
+
                     }
+
                 </tbody>
+
             </table>
+
         </div>
+
     </div>
+
 </div>
 
-<!-- Add / Edit Category Modal-->
+
+
+<!-- ADD / EDIT CATEGORY MODAL -->
 @if (showCategoryModal) {
-    <div class="modal-overlay" (click)="closeCategoryModal()">
-        <div class="category-modal" (click)="$event.stopPropagation()">
+
+    <div
+        class="modal-overlay"
+        (click)="closeCategoryModal()">
+
+        <div
+            class="category-modal"
+            (click)="$event.stopPropagation()">
+
+            <!-- MODAL HEADER -->
             <div class="modal-header">
+
                 <div class="modal-title-section">
+
                     <div class="modal-icon">
+
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M4 7h16" />
                             <path d="M4 12h16" />
                             <path d="M4 17h16" />
                         </svg>
+
                     </div>
 
                     <div>
-                        <span class="modal-eyebrow">  CATEGORY MANAGEMENT </span>
-                        <h2> {{ editingCategoryId !== null ? 'Edit Category' : 'Add New Category' }} </h2>
-                        <p> {{ editingCategoryId !== null ? 'Update the category name.' : 'Create a new product category.' }} </p>
+
+                        <span class="modal-eyebrow">
+                            CATEGORY MANAGEMENT
+                        </span>
+
+                        <h2>
+                            {{
+                                editingCategoryId !== null
+                                    ? 'Edit Category'
+                                    : 'Add New Category'
+                            }}
+                        </h2>
+
+                        <p>
+                            {{
+                                editingCategoryId !== null
+                                    ? 'Update the category name.'
+                                    : 'Create a new product category.'
+                            }}
+                        </p>
+
                     </div>
+
                 </div>
 
-                <button type="button" class="modal-close"  (click)="closeCategoryModal()" aria-label="Close" >
+
+                <button
+                    type="button"
+                    class="modal-close"
+                    (click)="closeCategoryModal()"
+                    aria-label="Close">
+
                     ×
+
                 </button>
+
             </div>
 
+
+            <!-- FORM -->
             <form (ngSubmit)="saveCategory()">
+
                 <div class="form-group">
-                    <label for="categoryName"> Category Name </label>
-                    <input id="categoryName" type="text" [(ngModel)]="newCategoryName" name="categoryName" placeholder="e.g. Electronics" required autofocus >
+
+                    <label for="categoryName">
+                        Category Name
+                    </label>
+
+                    <input
+                        id="categoryName"
+                        type="text"
+                        [(ngModel)]="newCategoryName"
+                        name="categoryName"
+                        placeholder="e.g. Electronics"
+                        maxlength="255"
+                        required
+                        autofocus
+                        [disabled]="isSaving">
+
                 </div>
 
+
+                <!-- MODAL ACTIONS -->
                 <div class="modal-actions">
-                    <button type="button" class="modal-cancel-btn" (click)="closeCategoryModal()" >
+
+                    <button
+                        type="button"
+                        class="modal-cancel-btn"
+                        (click)="closeCategoryModal()"
+                        [disabled]="isSaving">
+
                         Cancel
+
                     </button>
 
-                    <button type="submit" class="modal-submit-btn" >
-                        {{ editingCategoryId !== null ? 'Update Category'  : 'Add Category' }}
+
+                    <button
+                        type="submit"
+                        class="modal-submit-btn"
+                        [disabled]="isSaving || !newCategoryName.trim()">
+
+                        {{
+                            isSaving
+                                ? 'Saving...'
+                                : editingCategoryId !== null
+                                    ? 'Update Category'
+                                    : 'Add Category'
+                        }}
+
                     </button>
+
                 </div>
-            </form>
-        </div>
-    </div>
-}
 
+            </form>
+
+        </div>
+
+    </div>
+
+}

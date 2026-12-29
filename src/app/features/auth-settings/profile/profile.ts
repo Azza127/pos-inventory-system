@@ -4,9 +4,9 @@ import {
   inject,
   OnInit,
   ViewChild,
-  HostListener
+  HostListener,
+  ChangeDetectorRef
 } from '@angular/core';
-
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -32,6 +32,7 @@ import { User } from '../../../core/models/user.model';
 export class ProfileComponent implements OnInit {
 
   private readonly authService = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   @ViewChild('photoInput')
   photoInput!: ElementRef<HTMLInputElement>;
@@ -255,6 +256,7 @@ export class ProfileComponent implements OnInit {
 
       this.removeAvatarRequested = false;
 
+      this.cdr.detectChanges();
       this.avatarError = '';
       this.profileMessage = '';
     };
@@ -454,6 +456,7 @@ export class ProfileComponent implements OnInit {
         last(),
         finalize(() => {
           this.isSavingProfile = false;
+          this.cdr.detectChanges();
         })
       )
       .subscribe({

@@ -1,4 +1,10 @@
-import { Component, OnInit, inject, DestroyRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  DestroyRef,
+  ChangeDetectorRef
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,6 +25,7 @@ export class HeaderComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly settingService = inject(StoreSettingsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   settings: StoreSettings | null = null;
   userName = 'Store Owner';
@@ -42,14 +49,17 @@ export class HeaderComponent implements OnInit {
     });
   }
 
-  private loadCurrentUser(): void {
-    this.authService.currentUser$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(user => {
-        this.userName = user?.name || 'Store Owner';
-        this.userAvatar = user?.avatar || null;
-      });
-  }
+private loadCurrentUser(): void {
+  this.authService.currentUser$
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(user => {
+      this.userName = user?.name || 'Store Owner';
+      this.userAvatar = user?.avatar || null;
+
+      // Update the header immediately when user data changes
+      this.cdr.detectChanges();
+    });
+}
 
   openProfile(): void {
     this.router.navigate(['/profile']);

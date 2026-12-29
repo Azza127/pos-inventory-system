@@ -423,4 +423,90 @@
       font-size: 16px;
     }
   }
-  
+  /* ظظظظظظظظظظظظظظظظظظظظظظظظظظظظ
+
+/* ==========================================
+   MERGED PROFILE + PERSONAL INFORMATION CARD
+========================================== */
+
+.personal-info-card {
+  overflow: visible;
+}
+
+/* Profile identity and avatar inside the same card */
+.personal-info-card .profile-overview {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+
+  margin-bottom: 25px;
+  padding-bottom: 23px;
+
+  border-bottom: 1px solid #F1F5F9;
+  overflow: visible;
+}
+
+/* Avatar */
+.personal-info-card .avatar-wrapper {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex: 0 0 92px;
+}
+
+/* User identity */
+.personal-info-card .profile-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.personal-info-card .profile-identity h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1E293B;
+}
+
+.personal-info-card .profile-identity p {
+  margin-top: 9px;
+  color: #64748B;
+  font-size: 13px;
+}
+
+.personal-info-card .profile-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Keep avatar menu above other fields */
+.personal-info-card .avatar-actions {
+  z-index: 100;
+}
+
+/* Separate profile header from form heading */
+.personal-info-card > .section-heading {
+  margin-bottom: 25px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .personal-info-card .profile-overview {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .personal-info-card .avatar-wrapper {
+    width: 80px;
+    height: 80px;
+    flex-basis: 80px;
+  }
+
+  .personal-info-card .profile-identity h2 {
+    font-size: 18px;
+  }
+}

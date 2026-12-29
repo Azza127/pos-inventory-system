@@ -2,9 +2,9 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { finalize, timeout } from 'rxjs';
-
 import { ActivityLog } from '../../core/models/activity-log.model';
 import { ActivityLogService } from '../../core/services/activity-log.service';
+import { AuthService } from '../../core/services/auth.service';
 
 interface ActivityDetail {
   label: string;
@@ -23,6 +23,7 @@ export class ActivityLogs implements OnInit {
 
   private readonly activityLogService = inject(ActivityLogService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly authService = inject(AuthService);
 
   logs: ActivityLog[] = [];
 
@@ -84,7 +85,29 @@ export class ActivityLogs implements OnInit {
 
         next: response => {
 
-          this.logs = response.logs ?? [];
+const currentUser = this.authService.currentUser;
+
+this.logs = (response.logs ?? []).map(log => {
+  const isCurrentUser =
+    currentUser !== null &&
+    log.causer !== null &&
+    log.causer !== undefined &&
+    log.causer.id !== null &&
+    log.causer.id !== undefined &&
+    String(log.causer.id) === String(currentUser.id);
+
+  if (!isCurrentUser) {
+    return log;
+  }
+
+  return {
+    ...log,
+    causer: {
+      ...log.causer!,
+      avatar: currentUser.avatar ?? null
+    }
+  };
+});
           this.total = response.total ?? this.logs.length;
 
           this.cdr.detectChanges();

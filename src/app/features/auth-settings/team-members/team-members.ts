@@ -138,6 +138,42 @@ export class TeamMembers implements OnInit, OnDestroy {
     return this.authService.currentUser;
   }
 
+  // ==========================================
+  // CURRENT OWNER ROW
+  // Add the logged-in Owner to the frontend list.
+  // Backend users API returns Managers and Employees only.
+  // ==========================================
+
+  private getCurrentOwnerMember(): TeamMember | null {
+
+    const currentUser = this.getCurrentUser();
+
+    if (
+      !currentUser ||
+      currentUser.role?.toLowerCase() !== 'owner'
+    ) {
+      return null;
+    }
+
+    return {
+      id: String(currentUser.id),
+
+      first_name: currentUser.first_name ?? '',
+      last_name: currentUser.last_name ?? '',
+
+      email: currentUser.email ?? currentUser.username ?? '',
+
+      phone_number: currentUser.phone_number ?? null,
+      avatar: currentUser.avatar ?? null,
+
+      role: 'owner',
+      roles: ['owner'],
+
+      is_active: currentUser.status === 'Active',
+      deleted_at: null
+    };
+  }
+
   getCurrentRole(): string | null {
     return this.getCurrentUser()?.role ?? null;
   }
@@ -256,10 +292,24 @@ export class TeamMembers implements OnInit, OnDestroy {
       )
       .subscribe({
         next: page => {
-          this.users = page.users;
+
+          const owner = this.getCurrentOwnerMember();
+
+          // Avoid duplicates if the API ever returns the Owner.
+          const apiUsers = page.users.filter(
+            user => !owner || String(user.id) !== String(owner.id)
+          );
+
+          // Show the logged-in Owner as the first row.
+          this.users = owner
+            ? [owner, ...apiUsers]
+            : apiUsers;
+
           this.currentUsersPage = page.currentPage;
           this.lastUsersPage = page.lastPage;
-          this.totalUsers = page.total;
+
+          // Include the Owner in the displayed total.
+          this.totalUsers = page.total + (owner ? 1 : 0);
 
           this.cdr.markForCheck();
         },
@@ -318,7 +368,13 @@ export class TeamMembers implements OnInit, OnDestroy {
 
           this.currentUsersPage = page.currentPage;
           this.lastUsersPage = page.lastPage;
-          this.totalUsers = page.total;
+
+          // Keep the Owner included after loading more pages.
+          const ownerIsDisplayed = this.users.some(
+            user => user.role === 'owner' && this.isOwnAccount(user)
+          );
+
+          this.totalUsers = page.total + (ownerIsDisplayed ? 1 : 0);
 
           this.cdr.markForCheck();
         },

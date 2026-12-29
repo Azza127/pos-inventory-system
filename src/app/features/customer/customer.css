@@ -1082,3 +1082,64 @@ tbody td:nth-child(3) {
     flex: 1;
   }
 }
+/* ///////////////////////////// */
+/* ==========================================
+   TABLE FOOTER
+========================================== */
+
+.customers-card .table-footer {
+  width: 100%;
+  min-height: 58px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0 20px;
+  border-top: 1px solid #E3E7E7;
+  background: #FFFFFF;
+  transition: background 0.2s ease;
+}
+
+.customers-card .records-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #737A7D;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: color 0.2s ease;
+}
+
+.customers-card .records-info strong {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  transition: color 0.2s ease;
+}
+
+/* Hover */
+
+/* .customers-card .table-footer:hover {
+  background: #E7F5F4;
+}
+
+.customers-card .table-footer:hover .records-info,
+.customers-card .table-footer:hover .records-info strong {
+  color: #087F78;
+} */
+
+/* Responsive */
+
+@media (max-width: 480px) {
+  .customers-card .table-footer {
+    min-height: 50px;
+    padding: 0 14px;
+  }
+
+  .customers-card .records-info {
+    font-size: 11px;
+  }
+}
