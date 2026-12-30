@@ -1143,3 +1143,32 @@ tbody td:nth-child(3) {
     font-size: 11px;
   }
 }
+/* ظظظظظظظظظظظظظظظظظظظظظظظظظظظظظظظ
+/* ==========================================
+   FULL WIDTH CUSTOMER SEARCH
+   ========================================== */
+
+   .full-width-search {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+  }
+  
+  .full-width-search .search-controls {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+  }
+  
+  .full-width-search .search-box {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 100%;
+    box-sizing: border-box;
+  }
+  
+  .full-width-search .search-box input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }

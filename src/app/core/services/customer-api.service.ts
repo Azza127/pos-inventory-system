@@ -1,27 +1,40 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, of, switchMap } from 'rxjs';
-import { Customer, CustomerPayload } from '../models/customer-api.model';
+
+import {
+  Observable,
+  map,
+  of,
+  switchMap
+} from 'rxjs';
+
+import {
+  Customer,
+  CustomerPayload
+} from '../models/customer-api.model';
 
 interface CustomerPageResult {
-    customers: Customer[];
-    currentPage: number;
-    lastPage: number | null;
-    total: number;
-    hasMore: boolean;
+  customers: Customer[];
+  currentPage: number;
+  lastPage: number | null;
+  total: number;
+  hasMore: boolean;
 }
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class CustomerApiService {
-    private readonly http = inject(HttpClient);
-    private readonly apiUrl = '/api/customers';
-    private readonly requestOptions = {
-        withCredentials: true
-    };
-    private readonly perPage = 15;
+
+  private readonly http = inject(HttpClient);
+
+  private readonly apiUrl = '/api/customers';
+
+  private readonly requestOptions = {
+    withCredentials: true
+  };
+
+  private readonly perPage = 15;
 
   // ==========================================
   // GET ALL CUSTOMERS
@@ -50,10 +63,12 @@ export class CustomerApiService {
           response.hasMore &&
           response.customers.length > 0
         ) {
+
           return this.fetchCustomerPages(
             page + 1,
             allCustomers
           );
+
         }
 
         return of(allCustomers);
@@ -223,7 +238,6 @@ export class CustomerApiService {
 
   }
 
-
   // ==========================================
   // GET ALL TRASHED CUSTOMERS
   // ==========================================
@@ -241,7 +255,9 @@ export class CustomerApiService {
       `${this.apiUrl}/trashed`,
       {
         ...this.requestOptions,
-        params: { page: String(page) }
+        params: {
+          page: String(page)
+        }
       }
     ).pipe(
 
@@ -258,10 +274,12 @@ export class CustomerApiService {
           response.hasMore &&
           response.customers.length > 0
         ) {
+
           return this.fetchTrashedPages(
             page + 1,
             allCustomers
           );
+
         }
 
         return of(allCustomers);
@@ -283,7 +301,9 @@ export class CustomerApiService {
       {},
       this.requestOptions
     ).pipe(
+
       map(response => this.normalizeSingle(response))
+
     );
 
   }

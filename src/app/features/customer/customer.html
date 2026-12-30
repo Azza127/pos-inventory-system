@@ -1,4 +1,3 @@
-
 <div class="customers-page">
 
   <!-- ========================================== -->
@@ -381,75 +380,46 @@
 
   <div class="customers-card">
 
-
     <!-- ========================================== -->
-    <!-- ACTIVE CUSTOMERS TOOLBAR -->
-    <!-- Hidden inside Trash -->
+    <!-- SEARCH TOOLBAR -->
+    <!-- Visible in active and Trash views -->
     <!-- ========================================== -->
 
-    @if (!showTrash) {
+    <div class="customers-toolbar full-width-search">
 
-      <div class="customers-toolbar">
+      <div class="search-controls">
 
-        <div class="search-controls">
+        <div class="search-box">
 
-          <!-- SEARCH -->
-          <div class="search-box">
+          <i class="bi bi-search"></i>
 
-            <i class="bi bi-search"></i>
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (input)="applyFilters()"
+            [placeholder]="showTrash
+              ? 'Search deleted customers by name or phone...'
+              : 'Search by customer name or phone number...'"
+          />
 
-            <input
-              type="text"
-              [(ngModel)]="searchTerm"
-              (input)="applyFilters()"
-              [placeholder]="searchMode === 'name'
-                ? 'Search by customer name...'
-                : 'Search by phone number...'"
-            />
-
-            @if (searchTerm) {
-
-              <button
-                type="button"
-                class="clear-search-btn"
-                (click)="searchTerm = ''; applyFilters()"
-                aria-label="Clear search"
-              >
-                <i class="bi bi-x-lg"></i>
-              </button>
-
-            }
-
-          </div>
-
-          <!-- SEARCH MODE -->
-          <div class="search-mode">
+          @if (searchTerm) {
 
             <button
               type="button"
-              class="search-mode-btn"
-              [class.active]="searchMode === 'name'"
-              (click)="searchMode = 'name'; applyFilters()"
+              class="clear-search-btn"
+              (click)="searchTerm = ''; applyFilters()"
+              aria-label="Clear search"
             >
-              Name
+              <i class="bi bi-x-lg"></i>
             </button>
 
-            <button
-              type="button"
-              class="search-mode-btn"
-              [class.active]="searchMode === 'phone'"
-              (click)="searchMode = 'phone'; applyFilters()"
-            >
-              Phone
-            </button>
-
-          </div>
+          }
 
         </div>
 
       </div>
 
-    }
+    </div>
 
 
     <!-- ========================================== -->
@@ -458,9 +428,7 @@
 
     @if (showTrash) {
 
-
       <!-- TRASH LOADING -->
-
       @if (isTrashLoading) {
 
         <div class="state-container loading-state">
@@ -475,9 +443,7 @@
 
       }
 
-
       <!-- TRASH ERROR -->
-
       @else if (trashErrorMessage) {
 
         <div class="state-container error-state">
@@ -499,28 +465,36 @@
 
       }
 
-
-      <!-- EMPTY TRASH -->
-
-      @else if (trashedCustomers.length === 0) {
+      <!-- EMPTY TRASH OR NO SEARCH RESULTS -->
+      @else if (filteredTrashedCustomers.length === 0) {
 
         <div class="state-container empty-state">
 
           <i class="bi bi-trash3"></i>
 
-          <h3>Trash is empty</h3>
+          @if (searchTerm.trim()) {
 
-          <p>
-            Deleted customers will appear here.
-          </p>
+            <h3>No deleted customers found</h3>
+
+            <p>
+              Try searching with a different name or phone number.
+            </p>
+
+          } @else {
+
+            <h3>Trash is empty</h3>
+
+            <p>
+              Deleted customers will appear here.
+            </p>
+
+          }
 
         </div>
 
       }
 
-
       <!-- TRASH TABLE -->
-
       @else {
 
         <div class="table-wrapper">
@@ -540,7 +514,7 @@
 
             <tbody>
 
-              @for (customer of trashedCustomers; track customer.id) {
+              @for (customer of filteredTrashedCustomers; track customer.id) {
 
                 <tr>
 
@@ -612,15 +586,14 @@
 
         </div>
 
-
         <!-- TRASH FOOTER -->
         <footer class="table-footer">
 
           <div class="records-info">
 
-            Showing all
+            Showing
 
-            <strong>{{ trashedCustomers.length }}</strong>
+            <strong>{{ filteredTrashedCustomers.length }}</strong>
 
             deleted customers
 
@@ -639,9 +612,7 @@
 
     @else {
 
-
       <!-- ACTIVE CUSTOMERS LOADING -->
-
       @if (isLoading) {
 
         <div class="state-container loading-state">
@@ -656,9 +627,7 @@
 
       }
 
-
       <!-- ACTIVE CUSTOMERS ERROR -->
-
       @else if (errorMessage) {
 
         <div class="state-container error-state">
@@ -680,16 +649,14 @@
 
       }
 
-
-      <!-- EMPTY ACTIVE CUSTOMERS -->
-
+      <!-- EMPTY ACTIVE CUSTOMERS OR NO SEARCH RESULTS -->
       @else if (filteredCustomers.length === 0) {
 
         <div class="state-container empty-state">
 
           <i class="bi bi-people"></i>
 
-          @if (searchTerm) {
+          @if (searchTerm.trim()) {
 
             <h3>No customers found</h3>
 
@@ -711,9 +678,7 @@
 
       }
 
-
       <!-- ACTIVE CUSTOMERS TABLE -->
-
       @else {
 
         <div class="table-wrapper">
@@ -765,7 +730,6 @@
                     {{ getCustomerAddress(customer) }}
                   </td>
 
-
                   <!-- STATUS -->
                   <td>
 
@@ -806,7 +770,6 @@
 
                   </td>
 
-
                   <!-- ACTIONS -->
                   <td>
 
@@ -846,13 +809,12 @@
 
         </div>
 
-
         <!-- ACTIVE CUSTOMERS FOOTER -->
         <footer class="table-footer">
 
           <div class="records-info">
 
-            Showing all
+            Showing
 
             <strong>{{ filteredCustomers.length }}</strong>
 

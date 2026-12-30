@@ -233,89 +233,107 @@ export class PurchaseInvoices implements OnInit {
 
   // MIGRATE HISTORICAL SUPPLIERS
   private migrateHistoricalSuppliers(): void {
+
     this.supplierService
       .getSuppliers()
-      .subscribe({ next: (registeredSuppliers) => {
-          const currentSuppliers = [...(registeredSuppliers || [])];
-          this.suppliers = currentSuppliers;
-          const supplierByName = new Map< string, SupplierModel >();
-          for (
-            const supplier of currentSuppliers
-          ) {
-            const normalizedName = supplier.name .trim() .toLowerCase();
-
+      .subscribe({
+  
+        next: registeredSuppliers => {
+  
+          this.suppliers = [
+            ...(registeredSuppliers || [])
+          ];
+  
+          const supplierByName =
+            new Map<string, SupplierModel>();
+  
+          for (const supplier of this.suppliers) {
+  
+            const normalizedName =
+              supplier.name.trim().toLowerCase();
+  
             if (
-              normalizedName && !supplierByName.has( normalizedName
-              )
+              normalizedName &&
+              !supplierByName.has(normalizedName)
             ) {
-              supplierByName.set( normalizedName, supplier
+  
+              supplierByName.set(
+                normalizedName,
+                supplier
               );
+  
             }
+  
           }
-
-          const historicalNames = new Map< string, string >();
-          for (
-            const invoice of this.invoices
-          ) {
-            const supplierName = invoice.supplierName?.trim();
+  
+  
+          const historicalNames =
+            new Map<string, string>();
+  
+          for (const invoice of this.invoices) {
+  
+            const supplierName =
+              invoice.supplierName?.trim();
+  
             if (!supplierName) {
               continue;
             }
-
-            const normalizedName = supplierName .toLowerCase();
-
-            if ( !historicalNames.has( normalizedName )
-            ) {
-              historicalNames.set( normalizedName, supplierName
+  
+            const normalizedName =
+              supplierName.toLowerCase();
+  
+            if (!historicalNames.has(normalizedName)) {
+  
+              historicalNames.set(
+                normalizedName,
+                supplierName
               );
+  
             }
+  
           }
-
-          const missingSuppliers = Array.from( historicalNames.entries() )
-            .filter(([normalizedName]) => !supplierByName.has( normalizedName ));
-
-          if ( missingSuppliers.length === 0 ) {
-            this.linkPurchaseInvoicesToSuppliers();
-            return;
-          }
-
-          const createRequests = missingSuppliers.map(([normalizedName, supplierName]) => {
-                return this.supplierService .addSupplier({
-                    name: supplierName,
-                    phone: '',
-                    address: undefined,
-                    notes: 'Created from historical purchase invoices.',
-                    balance: 0,
-                    status:'Active'
-                  });
-              }
+  
+  
+          const missingSuppliers =
+            Array.from(historicalNames.entries())
+              .filter(([normalizedName]) =>
+                !supplierByName.has(normalizedName)
+              );
+  
+  
+          // Link invoices to suppliers that already exist.
+          this.linkPurchaseInvoicesToSuppliers(
+            supplierByName
+          );
+  
+  
+          // Missing historical suppliers need complete
+          // information before they can be registered.
+          if (missingSuppliers.length > 0) {
+  
+            this.popupService.showAlert(
+              `${missingSuppliers.length} historical supplier(s) are not registered. Please add them from the Suppliers page with complete contact and address details.`,
+              'warning',
+              'Historical Suppliers Need Setup'
             );
-
-          forkJoin(createRequests)
-            .subscribe({ next: (createdSuppliers) => {
-                for ( const supplier of createdSuppliers ) {
-                  const normalizedName = supplier.name .trim().toLowerCase();
-                  supplierByName.set( normalizedName, supplier );
-                }
-
-                this.suppliers = Array.from( supplierByName.values() );
-                this.cdr.markForCheck();
-                this.linkPurchaseInvoicesToSuppliers(
-                  supplierByName
-                );
-              },
-              error: (error) => {
-                console.error( 'Failed to migrate historical suppliers:', error
-                );
-
-                this.popupService.showAlert( 'Some historical suppliers could not be migrated.', 'error', 'Supplier Migration Failed');
-              }
-            });
+  
+          }
+  
+          this.cdr.markForCheck();
+  
         },
-        error: (error) => {
-          console.error( 'Failed to load suppliers for migration:',  error );
+  
+        error: (error: unknown) => {
+  
+          console.error(
+            'Failed to load suppliers:',
+            error
+          );
+  
         }
+  
       });
+  
   }
 
   // LINK PURCHASE INVOICES TO SUPPLIER IDS
